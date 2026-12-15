@@ -9,9 +9,11 @@
 
 ## 1. Executive Summary
 
-The Theory of Multifocal Intelligence (TMI), developed by Augusto Cury in Brazil during the 1980s-1990s, represents an **independent rediscovery** of principles that mainstream cognitive science would formalize through different methodologies and terminology. This document establishes the systematic correspondence between TMI constructs and well-established cognitive science frameworks.
+Daneel explores the hypothesis that values should live in a small, fixed, inspectable part of a system that its learning part cannot rewrite. This hypothesis is untested in Daneel. Today the code is a stable loop that moves random symbols through stages named after parts of a mind.
 
-The key finding is striking: TMI, developed through clinical observation and philosophical inquiry in South America, arrived at conclusions remarkably parallel to those reached by computational cognitive scientists, neuroscientists, and psychologists working in North American and European research institutions. This convergent validity—achieved through entirely different methodological traditions—strengthens confidence in both frameworks.
+The Theory of Multifocal Intelligence (TMI), developed by Augusto Cury in Brazil during the 1980s-1990s, is a framework the author maps onto mainstream cognitive science concepts. This mapping is the project's own reading, not independent validation; TMI has no peer-reviewed support. This document sets out that mapping.
+
+The author sees parallels between TMI's terms and constructs from computational cognitive science, neuroscience and psychology. These parallels are the author's interpretation. They do not show that TMI is correct, and they are not convergent validation.
 
 **Critical Distinction:** While mainstream cognitive science often seeks to model the brain's mechanisms directly (neural simulation, connectionist models), TMI operates at the **psychological level of description**. This distinction is not a limitation but a deliberate architectural choice that DANEEL inherits and exploits.
 
@@ -73,49 +75,49 @@ The following table establishes formal correspondences between TMI terminology a
 
 TMI's "Memory Trigger" describes how a stimulus activates associated memory networks. Collins and Loftus's Spreading Activation Theory (1975) formalized this computationally: activation spreads through semantic networks along weighted connections, with activation strength decreasing with distance.
 
-**DANEEL Implementation:** Memory retrieval uses embedding-based similarity with activation thresholds, directly implementing spreading activation principles.
+**DANEEL Implementation:** Memory recall is an embedding-similarity query. In the code the query vector is currently a zero vector, so recall is not driven by a stimulus. No spreading activation is implemented.
 
 #### Autofluxo ↔ Global Workspace Competition
 
 TMI's Autofluxo describes the simultaneous, parallel generation of multiple thought candidates prior to conscious selection. Baars's Global Workspace Theory (1988) describes precisely this: multiple specialized processors compete for access to a limited-capacity global workspace.
 
-**DANEEL Implementation:** Multiple retrieval and generation pathways operate in parallel, producing candidate thoughts that compete for selection.
+**DANEEL Implementation:** Candidate thoughts are random symbols; the winner is picked on base salience. There are no parallel retrieval or generation pathways.
 
 #### O Eu ↔ Executive Attention Network
 
 TMI's "O Eu" (The Self/I) functions as the selective attention mechanism that chooses which among competing thought candidates becomes the focus of consciousness. Posner and Petersen's work on the Executive Attention Network (1990) describes the neural implementation of precisely this function.
 
-**DANEEL Implementation:** An explicit selection layer evaluates competing candidates against current goals, context, and relevance metrics.
+**DANEEL Implementation:** A selection step picks the candidate with the highest base salience. It does not evaluate goals, context or relevance. Planned, not implemented.
 
 #### Construção do Pensamento ↔ GWT Ignition
 
 TMI's "Thought Construction" describes the moment when selected content is assembled into coherent, articulated thought. Dehaene's extension of GWT (2006) describes "ignition"—the moment when selected content achieves global broadcast and becomes consciously accessible.
 
-**DANEEL Implementation:** Selected candidates undergo assembly into structured responses, with explicit binding of retrieved context, emotional coloring, and goal orientation.
+**DANEEL Implementation:** Planned, not implemented. The code generates no responses; it moves random symbols through stages.
 
 #### Âncora da Memória ↔ Systems Consolidation
 
 TMI's "Memory Anchor" describes the process by which significant experiences become durably encoded. Systems Consolidation theory (Squire, Tononi) describes the gradual transfer of memories from hippocampal to cortical storage.
 
-**DANEEL Implementation:** Significant interactions trigger explicit memory consolidation operations, with importance weighting determining storage priority.
+**DANEEL Implementation:** Not implemented as described. There are no interactions to consolidate; the thoughts in the code are random symbols. Importance-weighted consolidation is planned.
 
 #### Janelas da Memória ↔ Working Memory Slots
 
 TMI's "Memory Windows" describes the limited capacity for simultaneously active thoughts. Miller's famous "7±2" paper (1956) established the chunking capacity of working memory; modern estimates (Cowan, 2001) suggest 4±1 items.
 
-**DANEEL Implementation:** Active context windows maintain a limited number of high-priority items, with displacement occurring as new items enter.
+**DANEEL Implementation:** Not implemented as described. The code has stages named after memory windows, but what moves through them are random symbols, not prioritised content.
 
 #### Coloração Emocional ↔ Somatic Marker Hypothesis
 
 TMI's "Emotional Coloring" describes how emotions influence thought formation and decision-making. Damasio's Somatic Marker Hypothesis (1994) provides the neurobiological foundation: emotional states create bodily signals that influence cognitive processing.
 
-**DANEEL Implementation:** Emotional state tracking modulates response generation, retrieval prioritization, and goal weighting.
+**DANEEL Implementation:** Not implemented as described. Response generation, retrieval prioritisation and goal weighting are planned. The winner is picked on base salience.
 
 #### Fenômeno RAM ↔ Incidental Encoding
 
 TMI's "RAM Phenomenon" (Automatic Memory Registration) describes the continuous, non-deliberate encoding of experience. Hasher and Zacks's work on Incidental Encoding (1984) established that certain features (frequency, spatial location, temporal order) are encoded automatically, without intention.
 
-**DANEEL Implementation:** Background memory accumulation occurs continuously during operation, with automatic tagging of temporal and contextual features.
+**DANEEL Implementation:** Not implemented as described. Tagging of temporal and contextual features is planned. The loop stores the random symbols it moves.
 
 ---
 
@@ -140,7 +142,7 @@ If we want AI systems to be aligned with human values, simulating human psycholo
 - How memories are emotionally colored (Coloração Emocional)
 - What connections are deemed relevant (THE BOX)
 
-By building at the psychological level, DANEEL's alignment properties are architecturally enforced, not post-hoc constrained.
+Hypothesis (untested): building at the psychological level could let values be held in the architecture instead of constrained after the fact. DANEEL has not tested this.
 
 ### 4.3 The Advantage of Psychological Abstraction
 
@@ -152,13 +154,13 @@ We do not need to solve the hard problem of consciousness or the binding problem
 
 ## 5. TMI's Unique Contributions
 
-While TMI shows remarkable convergence with mainstream cognitive science, it also offers unique contributions that lack direct mainstream equivalents:
+The author reads TMI as also offering ideas that may lack direct mainstream equivalents (a hypothesis, not an established claim):
 
 ### 5.1 Connection Relevance (THE BOX)
 
 **TMI Concept:** The mechanism by which the relevance of connections between thoughts is evaluated.
 
-**Mainstream Gap:** While spreading activation describes *that* connections are activated, and attention networks describe *which* content is selected, there is no mainstream theory that specifically addresses *how relevance between connected thoughts is computed*.
+**Mainstream Gap:** While spreading activation describes *that* connections are activated, and attention networks describe *which* content is selected, mainstream models such as ACT-R's activation equations address related questions (not verified against the literature for this document).
 
 **DANEEL Implementation:** THE BOX is a dedicated component that evaluates connection_relevance—the degree to which a retrieved memory or generated thought is meaningfully connected to the current cognitive context. This is distinct from:
 
@@ -166,7 +168,7 @@ While TMI shows remarkable convergence with mainstream cognitive science, it als
 - Goal alignment (something can serve goals but lack meaningful connection)
 - Emotional resonance (emotional activation doesn't guarantee relevance)
 
-THE BOX represents a genuine theoretical contribution that addresses a gap in mainstream frameworks.
+The claim that THE BOX addresses a gap in mainstream frameworks is the author's hypothesis, not an established result.
 
 ### 5.2 Pre-Linguistic Thought Emphasis
 
@@ -190,16 +192,16 @@ THE BOX represents a genuine theoretical contribution that addresses a gap in ma
 
 ## 6. Conclusion
 
-TMI and mainstream cognitive science represent converging paths to understanding human cognition. Their independent development and subsequent correspondence provides mutual validation: TMI's clinically-derived constructs map systematically to laboratory-derived cognitive science, while cognitive science's computational precision illuminates the mechanisms underlying TMI's phenomenological descriptions.
+TMI and mainstream cognitive science represent converging paths to understanding human cognition. The author maps TMI's constructs onto laboratory-derived cognitive science. That mapping is the project's own reading and is not validation of TMI.
 
 For DANEEL, this mapping establishes crucial properties:
 
-1. **Scientific Validity:** DANEEL's architecture rests on constructs validated across multiple research traditions
+1. **Borrowed constructs:** Some of DANEEL's stages borrow from constructs studied in mainstream research (global workspace, ACT-R, LIDA). TMI itself is unvalidated.
 2. **Appropriate Abstraction Level:** By targeting psychology rather than neurology, DANEEL operates at the level of alignment-relevant phenomena
-3. **Unique Contributions:** THE BOX and pre-linguistic emphasis represent genuine additions to the cognitive science toolkit
+3. **Possible contributions (hypotheses):** THE BOX and the pre-linguistic emphasis are proposed ideas, not established additions to the cognitive science toolkit
 4. **Interpretability:** Psychological-level simulation enables psychological-level interpretation
 
-DANEEL does not simulate a brain. It simulates a mind—specifically, the psychological flow from non-semantic activation to semantic articulation. This is not a limitation but a principled architectural choice grounded in both TMI's theoretical framework and mainstream cognitive science's established findings.
+DANEEL does not simulate a brain. It simulates a mind—specifically, the psychological flow from non-semantic activation to semantic articulation. This is a design choice based on TMI and on mainstream cognitive science, not a demonstrated advantage.
 
 ---
 

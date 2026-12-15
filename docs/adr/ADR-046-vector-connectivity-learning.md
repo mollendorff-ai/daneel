@@ -10,7 +10,7 @@
 
 ### The Milestone Achieved
 
-We have achieved stable criticality dynamics with pink noise injection:
+With pink noise fed into the loop, entropy stayed stable. Measuring pink-noise statistics on pink-noise input does not show criticality; criticality-log.csv has 28 rows over about 27 minutes.
 
 | Metric | Pre-Attack (Dec 24) | Current (Dec 26) | Status |
 |--------|---------------------|------------------|--------|

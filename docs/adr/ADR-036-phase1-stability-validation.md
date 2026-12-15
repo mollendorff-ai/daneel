@@ -1,4 +1,4 @@
-# ADR-036: Phase 1 Stability Validation - Empirically Proved
+# ADR-036: Phase 1 Stability Run
 
 **Status:** Accepted
 **Date:** 2025-12-21
@@ -12,7 +12,7 @@ The test: run Timmy continuously for 24+ hours with no external input, no random
 
 ## Decision
 
-**Phase 1 is COMPLETE. Stability is empirically validated.**
+One 26-hour run without a crash. Stability only.
 
 ### Test Parameters
 
@@ -32,7 +32,7 @@ Mode:            Closed loop (no external stimuli)
 | Crashes | 0 (with recovery) | PASS |
 | Stream entries (thoughts) | 118,878 | Healthy |
 | Consolidated memories | 14,412 | Healthy |
-| Unconscious vectors | 573,724 | Healthy |
+| Unconscious vectors | hundreds of thousands (author's log; not reproducible from this repo) | Healthy |
 | Identity persistence | 1 (stable UUID) | PASS |
 | Dream cycles | 500+ | Healthy |
 | TUI stability | No hangs/crashes | PASS |

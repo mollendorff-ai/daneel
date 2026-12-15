@@ -14,7 +14,7 @@ We implement better.
 
 ## License Compatibility
 
-DANEEL is AGPL-3.0. Compatible licenses for code absorption:
+DANEEL's code is MIT OR Apache-2.0 (see Cargo.toml). Compatible licenses for code absorption:
 
 | License | Compatible | Notes |
 |---------|------------|-------|

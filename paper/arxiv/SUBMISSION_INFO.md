@@ -21,9 +21,9 @@ Core thesis: Architecture produces psychology. Structure determines values.
 
 DANEEL synthesizes insights from multiple frameworks: Freud (1923) on psychological architecture, Asimov (1942-1985) on ethical constraints as invariants, and Cury (1998) on pre-linguistic thought construction via Theory of Multifocal Intelligence.
 
-We present a modular monolith architecture (Rust + Ractor actors + Redis Streams) with a protected immutable core ("THE BOX") containing Asimov's Four Laws including the Zeroth Law. Rather than constraining dangerous systems after the fact, DANEEL aims to build humanity's ally through structure—alignment as an emergent property of architecture, not a trained behavior.
+We present a modular monolith architecture (Rust + Ractor actors + Redis Streams) with a protected immutable core ("THE BOX") containing Asimov's Four Laws including the Zeroth Law. Rather than constraining dangerous systems after the fact, DANEEL aims to build humanity's ally through structure—the aim is to test whether alignment could come from architecture rather than training. This is untested.
 
-Implementation: 291 tests, 29 Rust modules, open source (AGPL-3.0).
+Implementation: 291 tests, 29 Rust modules, open source (code: MIT OR Apache-2.0, see Cargo.toml).
 
 ## Keywords (MSC-class style)
 AI alignment; cognitive architecture; artificial superintelligence; Theory of Multifocal Intelligence; Freudian psychology; AI safety; Asimov's Laws; architecture-based alignment
