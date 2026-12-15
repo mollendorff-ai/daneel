@@ -265,7 +265,7 @@ This is foundational intellectual property law:
 
 ### License Compatibility Analysis
 
-DANEEL is licensed under **AGPL-3.0-or-later** (copyleft).
+DANEEL's code is licensed **MIT OR Apache-2.0** (see Cargo.toml). This section was written under an earlier AGPL plan; the compatibility columns below have not been rechecked.
 
 | Project | License | Code Absorption | Idea Study |
 |---------|---------|-----------------|------------|

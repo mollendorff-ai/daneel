@@ -40,7 +40,7 @@ forge calculate models/game-theory-asi-race-mc.yaml
 | EV without DANEEL | 57.59 | 53.0 to 62.1 |
 | Marginal Impact | +4.28 | +2.7 to +6.1 |
 
-**Key finding:** P(DANEEL impact > 0) exceeds 99%. Even at P5 (pessimistic), DANEEL adds +2.69 utility points.
+**Note:** A simulation with guessed inputs gave a positive result; the inputs are guesses (see section 8 of the paper), so the number is not evidence.
 
 ### Democratization Impact
 

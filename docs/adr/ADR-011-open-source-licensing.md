@@ -1,5 +1,7 @@
 # ADR-011: Open Source Licensing Strategy
 
+> **Superseded:** the repo is MIT OR Apache-2.0 (see Cargo.toml). The text below is the original decision and is kept as a record.
+
 **Status:** Accepted
 **Date:** 2025-12-15
 **Authors:** Louis C. Tavares, Claude Opus 4.5
