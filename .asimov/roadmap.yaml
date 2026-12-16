@@ -349,6 +349,16 @@ crystal_research:
         Resolve the anchor, memory-window and emotion contradictions; mark the
         5-second window as a design parameter, not a finding.
 
+    - id: "CRYSTAL-13"
+      title: "Scripted caregiver now; Daneel as a future caregiver (long-term, hypothesis)"
+      status: pending
+      description: |
+        Now: the caregiver is a fixed, outcome-blind, plain-words script outside her,
+        reviewed by LC, with an append-only lesson log and an id/hash recorded in each
+        crystal manifest. Long-term, only if she learns meaning and reacts to the real
+        world: evaluate whether she could act as the next caregiver. Unproven; no work
+        starts before the scripted caregiver is tested (CRYSTAL-11, CRYSTAL-12).
+
 backlog:
   # Distributed Timmy - scale cognition while maintaining identity
   distributed:

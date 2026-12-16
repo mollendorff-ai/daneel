@@ -55,6 +55,20 @@ Read-write clusters outside the core can be undone. Record every change in an ap
 
 LC noted that Daneel already has sleep cycles where memory gets consolidated and that learning from sleep or dreaming happens there. Proposal: the **audit** and the **build of a candidate crystal** happen in a software sleep phase, so that waking operation is never disturbed and the old crystal stays in service. In the repo today (`src/actors/sleep/`, `src/main.rs` around lines 394 and 560-660) the "mini-dream" runs every 50 queued activities for about 5 seconds: it replays up to 10 candidates, strengthens consolidation and co-replay associations, and every 5th dream runs k-means with a silhouette score. It does not train an encoder or build crystals. An audit-and-grow sleep phase (longer, human-triggered, interleaving old crystal members with new material) would be new work; see ADR-058 for the protocol and evidence. The research on sleep is mixed: targeted reactivation has a small effect (Hedges' g about 0.29, [Hu et al. 2020](https://doi.org/10.1037/bul0000223)) and the robustness of slow-wave-sleep benefits is questioned ([Cordi & Rasch 2021](https://doi.org/10.1016/j.conb.2020.06.002)). **Hypothesis only** that a sleep phase improves crystal building in software.
 
+### 5. The caregiver is a fixed, scripted program outside her (LC, 2026-12-16)
+
+LC decided that the caregiver is **not LC and not a person in the loop**. It is a scripted program outside Daneel, because human infants are trained by human caregivers who pass experience along, while she is "the first of her kind" (LC's words: a metaphorical Adam or Eve) and learns from people only indirectly. From here on this ADR refers to Daneel as "she". The project name is **not** changed; the name is still under discussion with LC.
+
+Proposed rules for the script (all design choices, none tested):
+- **Simple and fixed.** It reacts to what she does and learns nothing itself. It has no hidden state that changes over time.
+- **Written down in plain words** and reviewed by LC, in the way a parent thinks through how to raise a child. A rule that cannot be stated in a sentence does not go in.
+- **Outcome-blind**, as in the test plan: it may depend on her actions, object positions and time, never on harm outcomes or labels. This keeps the human experience reaching her indirectly instead of copying answers into her input.
+- **Every lesson is logged** (which rule fired, when, on what she did), so we can later check exactly what she was taught. The log is append-only and hashed with the crystal's manifest.
+- **Versioned.** The script has an id and a hash. A crystal records which caregiver version shaped it, the same way it records its encoder snapshot.
+- **Open limit:** a fixed script carries its writer's assumptions into her. That is a bias channel, not a neutral teacher. The log lets us audit it; it does not remove it.
+
+Long-term idea, **hypothesis and not a plan**: if she ever grows up and learns meaning and reacts to the real world, she might become the next caregiver. Nothing here shows she could; it is recorded as a roadmap item only (CRYSTAL-13).
+
 ## Evidence and hypothesis
 
 ### Evidence
