@@ -13,25 +13,36 @@ Today Daneel has four Qdrant collections (`memories`, `episodes`, `identity`, `u
 
 LC's design goal: begin with experience that has no language, learn everything from it, and attach semantics later. A text-first crystal test (ADR-055 calls Law Crystals "unproven, likely false") would measure the text model's geometry, not grounding.
 
-## Decision (proposed)
+## Decision (proposed; LC's answers of 2026-12-16 folded in)
 
-Keep two kinds of record and link them.
+LC decided the shape: **two linked records, experience and meaning.**
 
-1. **Experience store (non-semantic).** One point per transition (state, action, next state). The raw structured observation lives in the payload and is the source of truth; vectors can be recomputed from it. Vectors come from a small, learned, versioned encoder (ADR-058), not from text.
-2. **Semantic store.** Labels, law statements and concepts, with text vectors (bge-base). Each record points to experience ids.
-3. **Links.** An experience is stored once. Links between experience and semantic records are explicit, carry a method, confidence and time, and can be revised or deleted without touching the experience layer.
-4. **Never one shared space** for state and text vectors, unless a trained alignment exists and has its own held-out test.
-5. The existing four collections stay for the current loop. The new layout is created alongside them, not as a migration.
+1. **Experience record (non-semantic).** One point per transition (state, action, next state). The raw structured observation lives in the payload and is the source of truth; vectors can be recomputed from it. Vectors come from a small, learned, versioned encoder (ADR-058), not from text.
+2. **Meaning record (semantic).** Labels, law statements and concepts, with text vectors (bge-base). Each points to experience ids through links.
+3. **Links are many-to-many and weighted, not binary.** One experience can link to many meanings and one meaning to many experiences. Each link carries a weight (strength), a method, a time and a count of co-activations. Weights can be raised or lowered by use, and a link can be revised or deleted without touching the experience record.
+4. **An experience is stored once.** Its other representations hang off it as links, not copies.
+5. **Never one shared space** for state and text vectors, unless a trained alignment exists and has its own held-out test.
+6. The existing four collections stay for the current loop. The new layout is created alongside them, not as a migration.
 
-### Layout options (decision pending)
+### Layout, sized to the Qdrant version in the repo
 
-| Option | Shape | For | Against |
-|---|---|---|---|
-| A. Named vectors | One `experience` collection; named vectors per encoder version (`state`, `effect`, ...); a text vector (`lang`) added later only to points that get a label | One id; cheap joins; `has_vector` shows which points have a language vector | Needs re-upsert when an encoder changes; lifecycles are tied |
-| B. Separate collections | `experience`, `semantics`, plus a `links` collection | Independent lifecycles; semantics can be redone without touching experience | No joins in Qdrant; links are joined in code; orphan risk |
-| C. Index only | Raw data in SQLite or Parquet; Qdrant is only an index | Most re-encodable; matches the hippocampal-index analogy | Another system to run |
+Checked in the repo on 2026-12-16:
+- `deploy/macos/Makefile` pins **Qdrant 1.16.3** for the native macOS deployment.
+- `compose.yaml` uses `qdrant/qdrant:latest` (**unpinned**).
+- `Cargo.toml` asks for `qdrant-client = "1.16"`; `Cargo.lock` has **1.16.0**.
 
-The two research views split here (Sonnet preferred B; Opus preferred A with a small `concepts` collection). This ADR does not choose; it records the trade-off. Both options keep one experience point and add semantics later.
+Consequences:
+- The `has_vector` filter (**v1.13.0**) and named vectors are available.
+- Adding a named vector to an **existing** collection is documented as **v1.18.0 or later**, so it is **not available at 1.16.3**. Do not depend on adding a `lang` vector to old points later. Either create every named vector up front (points may omit vectors, so unused ones cost nothing per point) or use separate collections.
+- Whether `qdrant-client` 1.16.0 exposes the `has_vector` condition was **not checked**.
+- `:latest` in compose means a Docker deployment could run a different version than the native one. Pin it before the build starts.
+
+**Recommended layout (a design proposal):** separate collections, matching "two linked records":
+- `experience`: named vectors per encoder version, created up front; raw observation, action, tick, episode id, `prev_id`, `next_id` and the encoder version in the payload.
+- `meaning`: text vector (bge-base) plus label, law id and notes.
+- `links`: one point per link (payload only; a dummy vector or none, **not verified** whether Qdrant 1.16 allows vector-less collections). Payload: `exp_id`, `meaning_id`, `weight`, `count`, `method`, `created_at`, `updated_at`. Many-to-many falls out because each link is its own point, and "all meanings of this experience" is a payload filter.
+
+The alternative of named vectors on one point (adding `lang` later) stays documented but needs Qdrant 1.18+ to add the vector to existing points. Raw data in SQLite or Parquet with Qdrant only as an index remains an option.
 
 ## Evidence and hypothesis
 

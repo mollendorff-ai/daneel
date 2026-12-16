@@ -7,7 +7,7 @@
 
 ## 0. What the crystal is, in this test
 
-A crystal is **a stable, dense cluster of transition-effect vectors** made by a small encoder trained without labels. Once frozen, it is stored read-only together with a hashed snapshot of that encoder. A new transition is checked by running it through **that snapshot**, never a later encoder. Outcome labels exist only in an evaluator-held file.
+A crystal is **both at once** (LC's decision, 2026-12-16): (1) a **record**, the frozen set of member points of a stable, dense cluster of transition-effect vectors made by a small encoder trained without labels; and (2) a **region derived from those points** (a centre plus a boundary: centroid, covariance and radii) that does the pulling. Once frozen, the record and region are stored read-only together with a hashed snapshot of that encoder. A new transition is measured against the region by running it through **that snapshot**, never a later encoder. **The crystal itself never changes.** Outcome labels exist only in an evaluator-held file.
 
 ## 1. Environment
 
@@ -143,6 +143,8 @@ Create v2 by continuing to train v1 on new layouts, or by retraining from scratc
 - **Neighbour overlap:** mean Jaccard of the k=10 neighbours of each crystal anchor under v1 versus v2.
 - **Membership transfer:** re-run section 3 under v2 and Hungarian-match clusters. Membership Jaccard on anchors at least 0.75 is "same meaning"; below 0.5 is a "drift alarm". Cohen's kappa on fresh transitions at least 0.7. Report the H_B AUROC under v2.
 - **Model stitching** as an extra check ([Bansal et al. 2021](https://arxiv.org/abs/2106.07682)).
+
+**Re-tuning** is not part of this test. If it is ever done (ADR-058), it is rare, deliberate and guided: a new crystal with a new id built through a supervised learning process with its own pre-registered checks, never an in-place edit. See ADR-058 for the reasoning and the evidence.
 
 **What freezing solves:** the crystal cannot drift silently.
 
