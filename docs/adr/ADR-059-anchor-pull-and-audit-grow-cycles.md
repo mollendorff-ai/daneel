@@ -21,9 +21,20 @@ LC's design, paraphrased from a voice call:
 
 "Pull" must be a stated rule, not a metaphor. Proposal: a thought's distance to a crystal is the Mahalanobis distance to the centroid, measured **in that crystal's own encoder snapshot** (ADR-058). A thought is a member within the q95 radius and near within the q99 radius; beyond that it is outside, or out-of-distribution if the snapshot's prediction error or nearest-anchor distance exceeds the q99 of its training data. Whether nearby thoughts should also be *pulled* (their vectors or retrieval scores adjusted toward the crystal) is **not decided**; the first test only measures membership.
 
-### 2. Anchor: pick one meaning
+### 2. Anchor: a strong pull (retrieval bias), not a hard gate (LC's decision)
 
-The project's own documents disagree on the anchor. The mapping doc ties it to systems consolidation; ADR-008 ties it to persistence of significant experience; LC's design ties it to context-dependent retrieval. These are different mechanisms. Proposal for the design work: treat the anchor as **a context key stored with each record**, and make "reachable" a filter on that key. Define a context key concretely (for example the simulator layout id plus episode phase in the first test), and decide separately whether reachability is a hard gate or a bias on retrieval score. The evidence supports only the bias.
+The project's own documents disagree on the anchor (mapping doc: systems consolidation; ADR-008: persistence of significant experience; LC's design: context-dependent retrieval). LC's decision: the anchor is **a context key stored with each record, and it works as a strong pull on retrieval, not a hard gate.** A strong cue, such as a smell, can still unlock other memories.
+
+Proposed scoring shape (an engineering abstraction, not derived from the literature; the numbers are not from the evidence): retrieval score = cue similarity, multiplied or boosted by a context-match term, with a strong enough cue able to override a context mismatch. Define the context key concretely in each setting (in the first test: layout id plus episode phase).
+
+**Why bias and not gate:**
+- Context-dependent effects are real but modest and conditional. Smith & Vela's meta-analysis finds them "reliable", and finds they shrink with overshadowing, **outshining** (a strong non-context cue at test) and mental reinstatement of context ([abstract](https://doi.org/10.3758/BF03196157), opened). The often-quoted pooled effect of about d = 0.28 was **not** in the abstract and is **unverified**.
+- Cue quality depends on **diagnosticity**, not simply on matching the encoding context: "raising cue-trace match can improve, have no effect, or even decrease retention" ([Nairne 2002](https://doi.org/10.1080/09658210244000216), abstract opened).
+- Encoding specificity says a cue helps to the extent it was encoded with the item ([Tulving & Thomson 1973](https://doi.org/10.1037/h0020071); **text not opened**, metadata only). Tulving's later "synergistic ecphory" frames retrieval as the joint product of trace and cue ([Tulving 1983, via the 1984 BBS précis](https://doi.org/10.1017/S0140525X0004440X), précis abstract opened; the book itself was not).
+- The flagship demonstration, Godden & Baddeley 1975 (divers; [abstract via Crossref](https://doi.org/10.1111/j.2044-8295.1975.tb01468.x); the paper itself was not opened), is not firm: a registered replication with 16 divers "did not find that recall in the same context... was better" ([Murre 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8568063), opened); an addendum after a corrected analysis found the interaction significant (p = .017) but still called it "not a successful replication" ([Murre 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8728159), opened).
+- Smell: odour-cued memories were rated "significantly more emotional" and more "brought back" than visual or verbal cues ([Herz & Schooler 2002](https://doi.org/10.2307/1423672), abstract opened), and a review finds "at least preliminary evidence" that odours cue autobiographical memories more effectively ([Chu & Downes 2000](https://doi.org/10.1093/chemse/25.1.111), abstract opened). **Neither shows odours unlocking memories that other cues cannot reach.** The supported claim is vivid, emotional recollection; "smell unlocks hidden memories" goes beyond the data.
+
+So the evidence supports "bias, not gate", and supports that a strong cue can retrieve memories encoded in another context (outshining). It does not support a hard gate.
 
 ### 3. Audit-and-grow cycle
 
@@ -45,14 +56,14 @@ Read-write clusters outside the core can be undone. Record every change in an ap
 ### Evidence
 
 - **Attractor basins as the maths behind "pull".** Hopfield networks give content-addressable memory from a partial cue ([Hopfield 1982](https://pmc.ncbi.nlm.nih.gov/articles/PMC346238/)); classical capacity is about 0.138N patterns ([Amit, Gutfreund & Sompolinsky 1985](https://link.aps.org/doi/10.1103/PhysRevLett.55.1530)); dense associative memory and modern Hopfield networks store far more ([Krotov & Hopfield 2016](https://arxiv.org/abs/1606.01164); [Ramsauer et al. 2020](https://arxiv.org/abs/2008.02217)). Ramsauer et al. describe three kinds of fixed point, including metastable states that average over subsets. **Risk:** a large frozen crystal can act as a sink that captures or averages unrelated inputs. The design should test for this.
-- **Context-dependent memory is real but small.** Godden & Baddeley 1975 (divers; record only). Smith & Vela 2001 meta-analysis: reliable but small, average d about 0.28 ([abstract](https://doi.org/10.3758/BF03196157)). Murre 2021 registered replication of the divers study did not find the expected advantage ([PMC8568063](https://pmc.ncbi.nlm.nih.gov/articles/PMC8568063)); a 2022 addendum corrected the analysis and found the interaction significant at p = .017, while the author still did not call it a successful replication ([PMC8728159](https://pmc.ncbi.nlm.nih.gov/articles/PMC8728159/)). A 2026 meta-analysis reports context reinstatement helps at g about 0.32 ([PubMed 41525397](https://pubmed.ncbi.nlm.nih.gov/41525397/); **unverified**, fetch was blocked).
-- **Encoding specificity is not simply "more similar is stronger".** Cue diagnosticity matters: [Nairne 2002](https://doi.org/10.1080/09658210244000216) (record); Poirier et al. 2012 (search summary). This matters for embedding-similarity retrieval.
+- **Context-dependent memory:** see section 2 for the checked sources and their limits. A 2026 meta-analysis reporting that context reinstatement helps at g about 0.32 ([PubMed 41525397](https://pubmed.ncbi.nlm.nih.gov/41525397/)) was **not opened** (fetch blocked) and is unverified.
+- **Encoding specificity is not simply "more similar is stronger".** Cue diagnosticity matters (Nairne 2002, section 2; Poirier et al. 2012, search summary only). This matters for embedding-similarity retrieval.
 - **Hippocampal indexing** is the closest mainstream counterpart to "anchor gates access to content" ([Teyler & Rudy 2007](https://experts.colorado.edu/display/pubid_53637); Teyler & DiScenna 1986 was **not found**).
 - **Fast store plus slow learner with replay** (complementary learning systems): [McClelland, McNaughton & O'Reilly 1995](https://stanford.edu/~jlmcc/papers/McCMcNaughtonOReilly95.pdf); [Kumaran et al. 2016](https://web.stanford.edu/~jlmcc/papers/KumaranHassabisMcClelland16FinalMS.pdf).
 
 ### Hypotheses
 
-- That context-anchored reachability, as a hard gate, is a useful property. The evidence shows context **biases** retrieval modestly; it does not show memory becomes unreachable outside its context. A hard gate is much stronger than the data support.
+- That a context-anchor bias, as scored above, is a useful property. The evidence shows context **biases** retrieval modestly. The proposed scoring form is an engineering choice; the cited literature does not give its parameters.
 - That the audit-and-grow cycle yields crystals that mean something stable. In complementary learning systems the slow store keeps learning; a frozen core gives up the generalisation that gives. The non-semantic/semantic audit is TMI-specific and has no mainstream counterpart.
 
 ## Consequences
@@ -62,6 +73,6 @@ Read-write clusters outside the core can be undone. Record every change in an ap
 
 ## Open questions
 
-- Hard gate or retrieval bias for the anchor?
-- What is the context key in the first test and in the live system?
+- Answered by LC (2026-12-16): retrieval bias, a strong pull, not a hard gate.
+- Still open: what is the context key in the first test and in the live system, and how strong the bias should be.
 - Should "pull" adjust retrieval, or only measure membership?

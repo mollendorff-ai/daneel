@@ -58,6 +58,15 @@ The alternative of named vectors on one point (adding `lang` later) stays docume
 - Pierce & Kuipers 1997 and Kuipers et al. 2006 start from uninterpreted sensors and learn structure. [Pierce & Kuipers](https://www.cs.utexas.edu/ftp/qsim/papers/Pierce+Kuipers-aij-97.pdf); [Kuipers et al.](https://web.eecs.umich.edu/~kuipers/papers/Kuipers-connsci-06.pdf).
 - Complementary learning systems: a fast episodic store plus a slow learner with replay. [Kumaran, Hassabis & McClelland 2016](https://web.stanford.edu/~jlmcc/papers/KumaranHassabisMcClelland16FinalMS.pdf). Hippocampal indexing: Teyler & Rudy 2007 (record only; [page](https://experts.colorado.edu/display/pubid_53637)).
 
+### Evidence for graded, many-to-many links (checked 2026-12-16)
+
+- Association strength is graded and shared: each cue links to many items and each item to many cues. Collins & Loftus 1975, spreading activation through a network of concepts ([DOI](https://doi.org/10.1037/0033-295X.82.6.407); abstract via OpenAlex, publisher page blocked). Hopfield 1982, content-addressable memory recovered "from any subpart of sufficient size", with graded, distributed weights ([PNAS](https://doi.org/10.1073/pnas.79.8.2554); abstract opened).
+- More associates per cue means weaker per-link retrieval (the fan effect). Anderson 1974 ([DOI](https://doi.org/10.1016/0010-0285(74)90021-8); **text not opened**, search snippet only). ACT-R chunk activation A_i = B_i + sum of W_j S_ji, with S_ji = S - ln(fan_j), so strength per associate decreases as fan grows ([Anderson et al. 2004](https://doi.org/10.1037/0033-295X.111.4.1036); equation confirmed in Schneider & Anderson 2012, PMC3259266, opened). The exact equation is a model choice fitted to data, not a unique fact about the brain.
+- Co-activity strengthens connections (Hebb 1949, *The Organization of Behavior*; only the [reissue record](https://doi.org/10.4324/9781410612403) and a 1950 review were seen; **original not opened**). LTP has "Hebbian characteristics" ([Bliss & Collingridge 1993](https://doi.org/10.1038/361031a0), abstract opened).
+- Temporal-context models give graded associative effects in recall ([Howard & Kahana 2002](https://doi.org/10.1006/jmps.2001.1388); the PDF text was unreadable, so content was confirmed only through a later abstract).
+- Existing structure speeds new associations (schemas): [Tse et al. 2007](https://doi.org/10.1126/science.1135935) (rats; abstract opened).
+- **Analogy only:** a software graph of weighted edges with spreading or decaying activation is a reasonable abstraction of these findings. Treating it as how the brain stores links is an analogy.
+
 ### Hypotheses (no evidence that they hold for Daneel)
 
 - That a store with an experience layer first and a semantic layer later preserves the experience geometry when language is attached.
@@ -79,5 +88,6 @@ The alternative of named vectors on one point (adding `lang` later) stays docume
 
 ## Open questions
 
-- Option A, B or C?
-- Which Qdrant version will be deployed (1.13 for `has_vector`, 1.18 for adding vectors)?
+- Answered by LC (2026-12-16): two linked records (experience and meaning); links many-to-many and weighted.
+- Answered by checking the repo: native macOS deployment pins Qdrant 1.16.3; compose is unpinned (`latest`); client crate 1.16.0. The layout above is sized to that.
+- Still open: pin the compose image; confirm `qdrant-client` 1.16.0 exposes the `has_vector` condition; confirm whether a payload-only collection (no vector) is allowed at 1.16; how link weights are updated (rule and decay).

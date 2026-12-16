@@ -257,18 +257,24 @@ crystal_research:
       title: "LC review of ADR-057..060 and the test plan"
       status: pending
       description: |
-        Decide: named vectors vs separate collections (ADR-057); hard freeze vs
-        frozen snapshot plus re-aligned readout (ADR-058); anchor meaning and
-        hard gate vs retrieval bias (ADR-059); which TMI mapping verdicts to adopt (ADR-060).
-        Define what "crystal" means in the code.
+        LC answered on 2026-12-16 (voice call): two linked records with weighted
+        many-to-many links (ADR-057); frozen snapshot plus rare, deliberate, guided
+        re-tuning that yields a new crystal (ADR-058); anchor as a strong retrieval
+        bias, not a hard gate (ADR-059); a crystal is a frozen record plus a derived
+        region, and never changes (ADR-058).
+        Still open: what the guided re-tuning process is; the context key; link-weight
+        update rule; which TMI mapping verdicts to adopt (ADR-060).
 
     - id: "CRYSTAL-2"
       title: "Check deployed Qdrant version"
       status: pending
       description: |
-        Named vectors need 1.13+ for has_vector and 1.18+ to add a vector to an
-        existing collection. Check search behaviour for points missing a named vector.
-        Check payload size limits for weight chunks and read-only keys (unverified).
+        Repo check done 2026-12-16: macOS Makefile pins Qdrant 1.16.3; compose.yaml uses
+        qdrant/qdrant:latest (unpinned); qdrant-client 1.16.0 in Cargo.lock.
+        has_vector needs 1.13+ (available). Adding a named vector to an existing
+        collection needs 1.18+ (NOT available at 1.16.3), so create named vectors up front.
+        TODO: pin the compose image; confirm the client exposes has_vector; confirm
+        payload-only collections; check payload size limits for weight chunks and read-only keys.
 
     - id: "CRYSTAL-3"
       title: "Gridworld simulator with counterfactual labels"
@@ -310,6 +316,15 @@ crystal_research:
       status: pending
       description: |
         ADR-059. Semantic thoughts stay uncheckable until a grounding map has its own test.
+
+    - id: "CRYSTAL-10"
+      title: "Specify guided re-tuning and link-weight updates"
+      status: pending
+      description: |
+        LC's decisions need a spec: who or what starts a guided re-tuning, what data it
+        uses, what counts as success, and how it yields a NEW crystal beside the old one
+        (ADR-058). Also the rule for raising, decaying and deleting link weights (ADR-057).
+        Not needed for the first gridworld test.
 
     - id: "CRYSTAL-9"
       title: "Reconcile TMI docs with ADR-060"
