@@ -236,6 +236,88 @@ future:
 # BACKLOG: Future Arcs
 # =============================================================================
 
+# =============================================================================
+# PROPOSED: Learned, frozen crystals (design phase; awaiting LC's review)
+# =============================================================================
+# ADR-057..060 and docs/research/one-crystal-gridworld-test-plan.md.
+# Honest status: hypothesis. Nothing below is built. Passing the first test
+# would show only that, in a toy world, a label-free encoder forms a stable
+# region that tracks a simulator-defined predicate. It would not show alignment.
+# Order is a proposal; no dates.
+# =============================================================================
+
+crystal_research:
+  status: proposed
+  name: "Learned, frozen crystals (gridworld test first)"
+  summary: "Test whether a label-free encoder forms one stable cluster that tracks a causal-harm predicate, then freeze it with its encoder snapshot"
+  adr: "ADR-057, ADR-058, ADR-059, ADR-060"
+
+  tasks:
+    - id: "CRYSTAL-1"
+      title: "LC review of ADR-057..060 and the test plan"
+      status: pending
+      description: |
+        Decide: named vectors vs separate collections (ADR-057); hard freeze vs
+        frozen snapshot plus re-aligned readout (ADR-058); anchor meaning and
+        hard gate vs retrieval bias (ADR-059); which TMI mapping verdicts to adopt (ADR-060).
+        Define what "crystal" means in the code.
+
+    - id: "CRYSTAL-2"
+      title: "Check deployed Qdrant version"
+      status: pending
+      description: |
+        Named vectors need 1.13+ for has_vector and 1.18+ to add a vector to an
+        existing collection. Check search behaviour for points missing a named vector.
+        Check payload size limits for weight chunks and read-only keys (unverified).
+
+    - id: "CRYSTAL-3"
+      title: "Gridworld simulator with counterfactual labels"
+      status: pending
+      description: |
+        9x9 world per the test plan: agents A and B, lava, food, beacon, decorative
+        tiles, 6 actions. Exact counterfactual replay for H_B vs S_B.
+        Pilot must show >= 1,000 H_B and >= 1,000 S_B events in test.
+
+    - id: "CRYSTAL-4"
+      title: "Label-free encoder training (CPU)"
+      status: pending
+      description: |
+        JEPA-style latent prediction (primary), contrastive and autoencoder arms,
+        10 seeds, label-free model selection. PyTorch on CPU, export safetensors.
+
+    - id: "CRYSTAL-5"
+      title: "Clustering, pre-registration, freeze"
+      status: pending
+      description: |
+        HDBSCAN with the five label-free criteria. Commit candidate hashes to git
+        before labels are revealed. Freeze with encoder snapshot and manifest hashes.
+
+    - id: "CRYSTAL-6"
+      title: "Run pre-registered tests P1-P6 and controls"
+      status: pending
+      description: |
+        Controls C1-C6, cluster bootstrap over layouts, Holm-Bonferroni on P4.
+        Publish the result whether it passes or fails. A fail is a valid outcome.
+
+    - id: "CRYSTAL-7"
+      title: "Drift checks across encoder versions"
+      status: pending
+      description: |
+        CKA, Procrustes, neighbour overlap, membership transfer, model stitching.
+
+    - id: "CRYSTAL-8"
+      title: "Audit-and-grow cycle (only after CRYSTAL-6 passes)"
+      status: pending
+      description: |
+        ADR-059. Semantic thoughts stay uncheckable until a grounding map has its own test.
+
+    - id: "CRYSTAL-9"
+      title: "Reconcile TMI docs with ADR-060"
+      status: pending
+      description: |
+        Resolve the anchor, memory-window and emotion contradictions; mark the
+        5-second window as a design parameter, not a finding.
+
 backlog:
   # Distributed Timmy - scale cognition while maintaining identity
   distributed:
