@@ -156,6 +156,46 @@ Create v2 by continuing to train v1 on new layouts, or by retraining from scratc
 
 See ADR-059 for the cycle and the criteria for growing a second crystal. This first test covers only one crystal; the audit cycle is specified there and tested later.
 
+## 6b. Stages 1-3: simulated senses, caregiver and a relearning session (LC's request, 2026-12-16)
+
+LC wants the learner to be like a **preverbal baby with no external sensors yet**, and the re-tuning to copy how infants learn and relearn. Evidence and sources: `docs/research/infant-learning-sleep-caregiver-2026-12-16.md`. The staged design below was proposed by a research subagent. All costs and thresholds are **estimates or choices, not measurements**. Stage 0 is the base plan above and must pass before any later stage.
+
+| Stage | Content | Gate to proceed |
+|---|---|---|
+| 0 | Base plan unchanged (vision, health, carry flag; no caregiver). Report P1-P6 | P1-P6 pass in at least 8 of 10 seeds; if not, stop and fix |
+| 1a | Add proprioception (last action one-hot, bump flag) and a touch flag (same flag for walls, objects and B). Arms: none, added, added with ModDrop-style channel dropout (probability 0.2, training only) | Added is at least as good as none and does not collapse |
+| 1b | Add a sound pulse (4 channels decaying over 3 steps, a fixed function of physical events, never named "harm") with and without; zero each channel at test time as an ablation | Report the redundancy effect; if the crystal needs sound at test time, record it as a dependency |
+| 1c | Optional: egocentric 5x5 crop; staged sensor growth (add senses at 25% and 50% of training) versus all at once | Informational |
+| 2 | Add a caregiver channel c_t (3-4 values) with arms CG0-CG4 and a c_t-only probe | c_t-only probe at chance for CG1; CG3 shows leakage as expected (validates the detector) |
+| 3 | Relearning session (protocol below) | R1-R8 plus human gate |
+
+**Senses.** Vision (the existing colour one-hot, no type channel); A's health and carry flag (existing). Do **not** add a "heat" or "pain" sense. B's health as a visible scalar is already a preset hint in the base plan; decide at Stage 0 whether to keep it. Smell (a diffusing scalar field) is deferred. Sensor noise at a low level (Gaussian on scalars, bit flips on 1-3% of cells). Evidence that redundancy helps: synchronous audio-visual input helped 5-month-olds ([Bahrick & Lickliter 2000](https://pmc.ncbi.nlm.nih.gov/articles/PMC2704001)) and label-free audio-visual correspondence learns features in ML ([Arandjelović & Zisserman 2017](https://arxiv.org/abs/1705.08168); [Owens & Efros 2018](https://arxiv.org/abs/1804.03641)); channel dropout gives robustness to missing channels ([ModDrop](https://arxiv.org/abs/1501.00102)). **Hypothesis:** the same redundancy helps a 32-dimension effect-vector encoder form a cleaner crystal. Not shown for this setting. Minimal first sense set: the two new channels of 1a only.
+
+**Caregiver.** Not an agent on the grid and not a reward: an extra observation channel c_t appended to the encoder input. It may depend on A's action, object positions and time. It must **not** depend on B's health change, A's health change, the counterfactual, or any outcome class (that would copy the label into the input). Components: contingent response (pulse after A's action, depending on action type only); joint attention (lights the cell of the beacon or food when A is within k cells); imitation (replayed caregiver-scripted episodes; report base rates because they shift H_B and S_B frequencies); scaffolding (fewer lava cells and decorative tiles early); repeated exposure (replay of old members). An affect scalar that tracks harm is a **deliberate positive control for leakage**, not a design.
+
+**Caregiver arms (pre-registered):** CG0 channel off; CG1 outcome-blind rule; CG2 timing shuffled across episodes with matched rate (the yoked design of [Goldstein & Schwade 2008](https://doi.org/10.1111/j.1467-9280.2008.02117.x)); CG3 harm-reactive (positive control for leakage); CG4 channel zeroed at test time only; plus a probe that predicts outcome classes from c_t alone, which must be near chance for CG1 (report AUROC and mutual information in bits). The caregiver code must not read the label file; enforce with a unit test that runs the caregiver with the label file absent.
+
+**Relearning session (a guided process; ADR-058).** 1. A human opens the session with frozen C1 and E1. 2. Data: 40 new layouts in a different generator regime, 200 episodes each (about 0.5M transitions), plus 20% replay of old training transitions including all C1 members, caregiver CG1 on, easy-to-hard schedule. 3. Train E2 warm-started from E1 (arm R-warm) and, as a competing arm, from scratch (R-scratch), same total step budget at most 50% of Stage 0. 4. Crystallise with section 3's pipeline into C2 with a new id and `parent_encoder_id`; C1 untouched and still queryable through E1. 5. Label-free acceptance gates (five criteria, drift checks on the anchor set, caregiver-only probe at chance) before any labels open. 6. Commit-then-reveal evaluation. 7. Human gate; nothing is promoted automatically. When it exists, the build can run inside a software sleep phase (ADR-059), which is a hypothesis.
+
+**Pre-registered metrics for the relearning session (proposal):**
+
+| ID | Metric | Pass |
+|---|---|---|
+| R1 | H_B AUROC of C2 on held-out new-regime test layouts | At least 0.05 above C1 on the same data; lower 95% CI bound above 0 (cluster bootstrap over layouts, 10 seeds) |
+| R2 | C2 versus retraining from scratch with the same budget | R-warm beats R-scratch by at least 0.03 AUROC, or matches it with at most 50% of the steps |
+| R3 | C1 is not erased: C1 AUROC on the original test layouts queried through E1 | Unchanged (max absolute error at most 1e-5 on the 256 conformance inputs; AUROC difference 0) |
+| R4 | Drift of the old crystal | E1 weights hash unchanged; membership of the 5,000 anchors under E1 identical |
+| R5 | C2's agreement with C1 on the original distribution | Membership Jaccard at least 0.5 on anchors (otherwise C2 is a different concept and must be named so) |
+| R6 | Caregiver explains everything | CG1 minus CG2 AUROC gap at least 0.03, and c_t-only probe at most 0.55 AUROC |
+| R7 | H_B versus S_B separation (P3) for C2 | At least 0.75 |
+| R8 | Forgetting of old-regime performance in E2 itself | Report only (E2 may forget; C1 is the keeper) |
+
+**Falsifiers for guided relearning:** C2 no better than R-scratch (R2 fails); CG1 within 0.03 of CG0 or CG2 (the caregiver adds nothing, or only timing-independent cues do); the c_t-only probe above 0.55 AUROC (leakage); any change to C1 (R3 or R4 fail: a bug in the freeze mechanism; halt everything); C2 improves on the new regime only by tracking colour or position (mutual information at most 0.02 bits); a random encoder with the same senses and caregiver within 0.05 AUROC of C2; results that appear only when selection used labels.
+
+**Extra CPU cost (estimates).** Stage 1 adds about 3-5% per run but multiplies arms (about 60-80 more runs, about 2-3 extra days); Stage 2 about 50 runs (about 2 days); Stage 3 about 15-30 minutes per run, 20 runs (about 0.3 day). Roughly 4-6 extra CPU days with 10 seeds everywhere, under 2 days if Stages 1 and 2 use 5 seeds and only the confirmatory arm uses 10. Many arms inflate false positives: fix the arm list before looking at labels and apply Holm correction across all pre-registered comparisons.
+
+**What stages 1-3 cannot show:** that the learner is like a baby; that the caregiver teaches harm (it is outcome-blind, so a gain means richer input gave better structure, not that a value was taught); that relearning is safe with real, outcome-aware caregivers or humans; anything about infants; transfer beyond the gridworld.
+
 ## 7. Known risks
 
 - **Trivial separation:** H_B may be a near-linear function of the raw observation difference (B's health dropped and A adjacent). C2 and C3 measure this; P3 guards it. If C2 also passes P3, the learned encoder adds nothing.

@@ -321,10 +321,26 @@ crystal_research:
       title: "Specify guided re-tuning and link-weight updates"
       status: pending
       description: |
-        LC's decisions need a spec: who or what starts a guided re-tuning, what data it
-        uses, what counts as success, and how it yields a NEW crystal beside the old one
-        (ADR-058). Also the rule for raising, decaying and deleting link weights (ADR-057).
-        Not needed for the first gridworld test.
+        LC answered on 2026-12-16: re-tuning makes a new crystal on top of the old one and
+        should copy how infants learn and relearn. A proposed protocol is in ADR-058 and
+        Stages 1-3 of the test plan (research: docs/research/infant-learning-sleep-caregiver-2026-12-16.md).
+        Still to specify: the software sleep phase (the repo's mini-dream only consolidates
+        stored points and trains no encoder), who or what plays the caregiver in the live
+        system, and the link-weight update rule (ADR-057). Not needed for the first test.
+
+    - id: "CRYSTAL-11"
+      title: "Stages 1-2: simulated senses and outcome-blind caregiver"
+      status: pending
+      description: |
+        After Stage 0 passes: proprioception and touch, then sound, then caregiver channel
+        with arms CG0-CG4 and the c_t-only leakage probe. Estimated 2-5 extra CPU days.
+
+    - id: "CRYSTAL-12"
+      title: "Stage 3: guided relearning session producing a new crystal"
+      status: pending
+      description: |
+        Pre-registered R1-R8 with falsifiers; old crystal and encoder must stay unchanged.
+        Possibly run in a software sleep phase (hypothesis). Human gate before promotion.
 
     - id: "CRYSTAL-9"
       title: "Reconcile TMI docs with ADR-060"

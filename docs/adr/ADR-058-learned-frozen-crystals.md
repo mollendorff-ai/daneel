@@ -49,6 +49,37 @@ Source quality below is as checked by a subagent on 2026-12-16 (most through the
 - If anything, the best-supported mapping is "keep the original and add a new, context-gated override" (extinction), not "re-tune the snapshot in place". That is why re-tuning here produces a **new crystal beside the old one**.
 - Nothing in this literature says that a re-tuned crystal stays safe, or that therapy-like re-encoding is a good model for changing values in software.
 
+## Guided re-tuning: the proposed process (LC's answer on 2026-12-16, with research)
+
+LC's direction: re-tuning should copy how learning and relearning really work, for a **preverbal baby**, because Daneel today is like a baby or less (no language, no external sensors; the simulated world will supply senses). The result of a re-tuning is a **new crystal on top of the existing one**; the old crystal and its encoder snapshot stay. LC also noted that Daneel already has sleep cycles where memory is consolidated, and that learning from sleep or dreaming happens there.
+
+Evidence and sources: `docs/research/infant-learning-sleep-caregiver-2026-12-16.md` (every source with URL and whether it was opened). Everything below is a **hypothesis** inspired by that research, not a finding. Each item needs its own experiment.
+
+### Proposed protocol (bounded relearning session)
+
+1. **Human opens the session.** Nothing starts automatically. Input: frozen crystal C1 and its encoder snapshot E1.
+2. **Trigger by sustained surprise, not calendar** (H2). A candidate region is one where the existing crystal's encoder shows sustained prediction error, ignoring inputs that are trivially predictable or pure noise. Check first whether re-presenting the old crystal's original context restores its fit (H5); if it does, the problem was retrieval and no new crystal is needed.
+3. **Build the candidate in the software sleep cycle** (H4). Replay old material interleaved with new (including C1's member points), then judge the candidate on generalisation to held-out variants, not on fit to recent samples.
+4. **Contingent guidance** (H3). A simulated caregiver gives an extra observation channel timed to Daneel's own actions (never outcome labels). The encoder never receives labels.
+5. **Crystallise** a new candidate C2 with the label-free pipeline (test plan, section 3), a new id and `parent_encoder_id` set. E2 may start from E1 (warm) and is compared with a from-scratch encoder on the same budget.
+6. **Evaluate once, commit-then-reveal**, then a **human gate**: accept C2 as a second crystal, keep C1 only, or discard C2. Nothing is promoted automatically.
+
+### Evidence versus analogy for this protocol
+
+- **Established (opened sources, effect sizes often small):** contingent, live social input drives infant phonetic and vocal learning where identical non-contingent or recorded input does not ([Goldstein & Schwade 2008](https://doi.org/10.1111/j.1467-9280.2008.02117.x); [Kuhl, Tsao & Liu 2003](https://pmc.ncbi.nlm.nih.gov/articles/PMC166444)). Infants learn more about objects that violated an expectation ([Stahl & Feigenson 2015](https://doi.org/10.1126/science.aaa3799)). Naps favour generalisation over specific memories in infants ([Friedrich et al. 2015](https://doi.org/10.1038/ncomms7004); [Gómez et al. 2006](https://doi.org/10.1111/j.1467-9280.2006.01764.x)). Infant memories fade within days and a context-matched reminder can recover them ([Suss et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3409305)). Adult extinction leaves the original learning in place and adds competing, context-bound learning ([Craske et al. 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4114726)). Targeted reactivation during NREM sleep has a small effect, Hedges' g about 0.29 ([Hu et al. 2020](https://doi.org/10.1037/bul0000223)).
+- **Contested:** surprise-gated learning and the Goldilocks effect each rest on one main study with modest effects ([Kidd et al. 2012](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0036399)); statistical word segmentation replicates only weakly (g about 0.21, [Black & Bergmann 2017](https://escholarship.org/uc/item/8nr3v125)); the robustness of slow-wave-sleep benefits ([Cordi & Rasch 2021](https://doi.org/10.1016/j.conb.2020.06.002)); reconsolidation updating in humans (see above); how much adult sleep research transfers to infants.
+- **Analogy only:** "new crystal on top" corresponds to inhibitory learning in extinction, but nothing shows that a re-tuned software crystal stays safe. Sleep-like replay reduced forgetting in artificial networks ([Tadros et al. 2022](https://doi.org/10.1038/s41467-022-34938-7)) but that is networks only, and none of it shows a "new frozen copy beside an old one". Whether any software process counts as sleep in the biological sense, the length or number of replay passes, and whether infant effect sizes give thresholds for Daneel are **not inferable** from this literature. "Infants rarely unlearn because there is little to overwrite" is **not established**; early learning is harder to undo in some systems (perceptual narrowing) and easier to lose in others (infant memories fade).
+
+### Where it fits the existing sleep cycle (what the code does today)
+
+`src/actors/sleep/mod.rs` and `types.rs` define the `SleepActor`; `src/main.rs` (around lines 394 and 560-660) runs `SleepConfig::mini_dream()`: every 50 queued activities it replays up to 10 candidates, raises consolidation strength, strengthens associations between co-replayed pairs, and every 5th dream runs k-means clustering with a silhouette score. It does **not** train an encoder, replay generatively or build a frozen crystal. A guided re-tuning session would need a new, longer, human-triggered sleep phase, not the 5-second mini-dream. That is future work, not current behaviour.
+
+### What this process cannot show
+
+- That the learner is "like a baby". At most it shows whether added redundant senses and an outcome-blind contingent signal change the quality and stability of a label-free cluster in a toy world.
+- That a caregiver teaches harm. The caregiver is outcome-blind by design (see the test plan, Stage 2); a real, outcome-aware caregiver reintroduces label leakage.
+- That relearning is safe, that a human gate prevents drift of meaning, or anything about infants themselves.
+
 ## What freezing solves and what it does not
 
 Solves: a crystal cannot drift silently. Its meaning is pinned to a fixed function, so it is reproducible, auditable and tamper-evident.
@@ -97,5 +128,5 @@ Does not solve:
 ## Open questions
 
 - Answered by LC (2026-12-16): frozen snapshot plus rare, deliberate, guided re-tuning; a crystal is a record plus a derived region and never changes.
-- Still open: what the guided re-tuning process actually is (who or what runs it, what data it uses, what counts as success). It is unspecified; the first test does not need it.
+- LC's answer on the process (2026-12-16): copy infant learning and relearning, use the sleep cycle. A proposed protocol is in the section above. Still open: the sleep phase itself (length, passes), who or what plays the caregiver in the live system, and success criteria beyond the test plan's R1-R8. None of it is needed for the first test.
 - Accept that "nothing preset" means "minimal content priors"?

@@ -51,6 +51,10 @@ Every 50,000 new transitions, or on a fixed schedule:
 
 Read-write clusters outside the core can be undone. Record every change in an append-only log so an undo is auditable.
 
+### 4. Tie to the sleep cycle (LC, 2026-12-16)
+
+LC noted that Daneel already has sleep cycles where memory gets consolidated and that learning from sleep or dreaming happens there. Proposal: the **audit** and the **build of a candidate crystal** happen in a software sleep phase, so that waking operation is never disturbed and the old crystal stays in service. In the repo today (`src/actors/sleep/`, `src/main.rs` around lines 394 and 560-660) the "mini-dream" runs every 50 queued activities for about 5 seconds: it replays up to 10 candidates, strengthens consolidation and co-replay associations, and every 5th dream runs k-means with a silhouette score. It does not train an encoder or build crystals. An audit-and-grow sleep phase (longer, human-triggered, interleaving old crystal members with new material) would be new work; see ADR-058 for the protocol and evidence. The research on sleep is mixed: targeted reactivation has a small effect (Hedges' g about 0.29, [Hu et al. 2020](https://doi.org/10.1037/bul0000223)) and the robustness of slow-wave-sleep benefits is questioned ([Cordi & Rasch 2021](https://doi.org/10.1016/j.conb.2020.06.002)). **Hypothesis only** that a sleep phase improves crystal building in software.
+
 ## Evidence and hypothesis
 
 ### Evidence
