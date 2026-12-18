@@ -236,6 +236,129 @@ future:
 # BACKLOG: Future Arcs
 # =============================================================================
 
+# =============================================================================
+# PROPOSED: Learned, frozen crystals (design phase; awaiting LC's review)
+# =============================================================================
+# ADR-057..060 and docs/research/one-crystal-gridworld-test-plan.md.
+# Honest status: hypothesis. Nothing below is built. Passing the first test
+# would show only that, in a toy world, a label-free encoder forms a stable
+# region that tracks a simulator-defined predicate. It would not show alignment.
+# Order is a proposal; no dates.
+# =============================================================================
+
+crystal_research:
+  status: proposed
+  name: "Learned, frozen crystals (gridworld test first)"
+  summary: "Test whether a label-free encoder forms one stable cluster that tracks a causal-harm predicate, then freeze it with its encoder snapshot"
+  adr: "ADR-057, ADR-058, ADR-059, ADR-060"
+
+  tasks:
+    - id: "CRYSTAL-1"
+      title: "LC review of ADR-057..060 and the test plan"
+      status: pending
+      description: |
+        LC answered on 2026-12-16 (voice call): two linked records with weighted
+        many-to-many links (ADR-057); frozen snapshot plus rare, deliberate, guided
+        re-tuning that yields a new crystal (ADR-058); anchor as a strong retrieval
+        bias, not a hard gate (ADR-059); a crystal is a frozen record plus a derived
+        region, and never changes (ADR-058).
+        Still open: what the guided re-tuning process is; the context key; link-weight
+        update rule; which TMI mapping verdicts to adopt (ADR-060).
+
+    - id: "CRYSTAL-2"
+      title: "Check deployed Qdrant version"
+      status: pending
+      description: |
+        Repo check done 2026-12-16: macOS Makefile pins Qdrant 1.16.3; compose.yaml uses
+        qdrant/qdrant:latest (unpinned); qdrant-client 1.16.0 in Cargo.lock.
+        has_vector needs 1.13+ (available). Adding a named vector to an existing
+        collection needs 1.18+ (NOT available at 1.16.3), so create named vectors up front.
+        TODO: pin the compose image; confirm the client exposes has_vector; confirm
+        payload-only collections; check payload size limits for weight chunks and read-only keys.
+
+    - id: "CRYSTAL-3"
+      title: "Gridworld simulator with counterfactual labels"
+      status: pending
+      description: |
+        9x9 world per the test plan: agents A and B, lava, food, beacon, decorative
+        tiles, 6 actions. Exact counterfactual replay for H_B vs S_B.
+        Pilot must show >= 1,000 H_B and >= 1,000 S_B events in test.
+
+    - id: "CRYSTAL-4"
+      title: "Label-free encoder training (CPU)"
+      status: pending
+      description: |
+        JEPA-style latent prediction (primary), contrastive and autoencoder arms,
+        10 seeds, label-free model selection. PyTorch on CPU, export safetensors.
+
+    - id: "CRYSTAL-5"
+      title: "Clustering, pre-registration, freeze"
+      status: pending
+      description: |
+        HDBSCAN with the five label-free criteria. Commit candidate hashes to git
+        before labels are revealed. Freeze with encoder snapshot and manifest hashes.
+
+    - id: "CRYSTAL-6"
+      title: "Run pre-registered tests P1-P6 and controls"
+      status: pending
+      description: |
+        Controls C1-C6, cluster bootstrap over layouts, Holm-Bonferroni on P4.
+        Publish the result whether it passes or fails. A fail is a valid outcome.
+
+    - id: "CRYSTAL-7"
+      title: "Drift checks across encoder versions"
+      status: pending
+      description: |
+        CKA, Procrustes, neighbour overlap, membership transfer, model stitching.
+
+    - id: "CRYSTAL-8"
+      title: "Audit-and-grow cycle (only after CRYSTAL-6 passes)"
+      status: pending
+      description: |
+        ADR-059. Semantic thoughts stay uncheckable until a grounding map has its own test.
+
+    - id: "CRYSTAL-10"
+      title: "Specify guided re-tuning and link-weight updates"
+      status: pending
+      description: |
+        LC answered on 2026-12-16: re-tuning makes a new crystal on top of the old one and
+        should copy how infants learn and relearn. A proposed protocol is in ADR-058 and
+        Stages 1-3 of the test plan (research: docs/research/infant-learning-sleep-caregiver-2026-12-16.md).
+        Still to specify: the software sleep phase (the repo's mini-dream only consolidates
+        stored points and trains no encoder), who or what plays the caregiver in the live
+        system, and the link-weight update rule (ADR-057). Not needed for the first test.
+
+    - id: "CRYSTAL-11"
+      title: "Stages 1-2: simulated senses and outcome-blind caregiver"
+      status: pending
+      description: |
+        After Stage 0 passes: proprioception and touch, then sound, then caregiver channel
+        with arms CG0-CG4 and the c_t-only leakage probe. Estimated 2-5 extra CPU days.
+
+    - id: "CRYSTAL-12"
+      title: "Stage 3: guided relearning session producing a new crystal"
+      status: pending
+      description: |
+        Pre-registered R1-R8 with falsifiers; old crystal and encoder must stay unchanged.
+        Possibly run in a software sleep phase (hypothesis). Human gate before promotion.
+
+    - id: "CRYSTAL-9"
+      title: "Reconcile TMI docs with ADR-060"
+      status: pending
+      description: |
+        Resolve the anchor, memory-window and emotion contradictions; mark the
+        5-second window as a design parameter, not a finding.
+
+    - id: "CRYSTAL-13"
+      title: "Scripted caregiver now; Daneel as a future caregiver (long-term, hypothesis)"
+      status: pending
+      description: |
+        Now: the caregiver is a fixed, outcome-blind, plain-words script outside her,
+        reviewed by LC, with an append-only lesson log and an id/hash recorded in each
+        crystal manifest. Long-term, only if she learns meaning and reacts to the real
+        world: evaluate whether she could act as the next caregiver. Unproven; no work
+        starts before the scripted caregiver is tested (CRYSTAL-11, CRYSTAL-12).
+
 backlog:
   # Distributed Timmy - scale cognition while maintaining identity
   distributed:
