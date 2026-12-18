@@ -6,8 +6,8 @@
 
 ## Context
 
-DANEEL v0.6.0 has empirically validated stability through 26+ hours of continuous operation (ADR-036). Timmy now hosts:
-- 662,792 unconscious vectors (Qdrant)
+DANEEL v0.6.0 showed stability in one 26-hour run (ADR-036). Timmy now hosts:
+- hundreds of thousands of unconscious vectors (Qdrant; author's log, not reproducible from this repo)
 - 16,368 consolidated memories
 - 129,155 stream entries (thoughts)
 - 2.7GB Qdrant storage

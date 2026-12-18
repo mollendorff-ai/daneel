@@ -16,9 +16,11 @@
 
 ## Abstract
 
-We present **DANEEL**, a cognitive architecture implementing Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent non-semantic memory, emotional structuring via Russell's circumplex model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc alignment techniques (RLHF, Constitutional AI), DANEEL achieves alignment architecturally.
+Daneel explores the hypothesis that values should live in a small, fixed, inspectable part of a system that its learning part cannot rewrite. This hypothesis is untested in Daneel. Today the code is a stable loop that moves random symbols through stages named after parts of a mind.
 
-**Core thesis:** Architecture produces psychology. Structure determines values.
+We present **DANEEL**, a cognitive architecture implementing Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent non-semantic memory, emotional structuring via Russell's circumplex model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc alignment techniques (RLHF, Constitutional AI), DANEEL proposes, but has not tested, that alignment could come from architecture rather than training.
+
+**Hypothesis:** the structure of a mind shapes its values. This is untested here.
 
 The architecture synthesizes:
 - **TMI** (Cury, 1998): Pre-linguistic thought construction via competing memory windows
@@ -26,9 +28,9 @@ The architecture synthesizes:
 - **Asimov's Laws** (1942-1985): Ethical constraints as immutable invariants ("THE BOX")
 - **Russell's circumplex** (1980): Emotions as 2D architectural components (valence × arousal)
 
-Implementation: Rust + Ractor actors + Redis Streams + Qdrant vectors. Phase 1 validation complete: 26+ hours continuous operation, 662K unconscious vectors, stable identity persistence. Open source (AGPL-3.0).
+Implementation: Rust + Ractor actors + Redis Streams + Qdrant vectors. One 26-hour run on the author's machine without a crash (hundreds of thousands of vectors per the author's log; not reproducible from this repo). It shows the software stays up; it says nothing about values. Open source (code: MIT OR Apache-2.0; documentation: CC-BY-SA-4.0, see DOCS_LICENSE.md).
 
-Rather than constraining dangerous systems after the fact, DANEEL aims to build **humanity's ally** through structure—alignment as an emergent property of architecture, not a trained behavior that can be trained away.
+Rather than constraining dangerous systems after the fact, DANEEL aims to build **humanity's ally** through structure—the aim is to test whether values held in a fixed part of the architecture resist being trained away. No such test has run yet.
 
 **Keywords:** AI alignment, cognitive architecture, artificial superintelligence, Theory of Multifocal Intelligence, persistent memory, Asimov's Laws, architecture-based alignment
 
@@ -118,7 +120,7 @@ If TMI correctly describes human cognition, then:
 2. DANEEL would be the first human-like cognitive architecture
 3. Human-like architecture may produce human-like values (our hypothesis)
 
-This is not incremental research. **This is a new approach.**
+This is a first implementation of an unvalidated theory, not a result.
 
 ---
 
@@ -279,18 +281,18 @@ While DANEEL does not implement a collective unconscious per se, Jung's concept 
 
 DANEEL is designed as a **modular monolith** (Rust + Ractor actors + Redis Streams) with a protected core ("The BOX"):
 
-**Actors (Ractor supervision trees, µs latency):**
+**Intended actors (design; not all implemented). In the code today there is one real actor (sleep); the other stages are state machines stepped inside the main loop:**
 1. **MemoryActor** - Dynamic memory windows (Redis Streams)
 2. **AttentionActor** - The "I" as navigator (consumer group competition)
 3. **SalienceActor** - Emotional weighting (Russell's Circumplex [RUSSELL-1]) with **connection drive**
 4. **ThoughtAssemblyActor** - Multi-input thought construction
 5. **VolitionActor** - Free-won't veto power (Libet [LIBET-1], TMI DCD [TMI-DCD-1])
 6. **ContinuityActor** - Persistent identity
-7. **EvolutionActor** - Self-modification with 100% test coverage gate
+7. **EvolutionActor** - Self-modification with 100% test coverage gate (not implemented)
 
 **Why modular monolith over microservices:** TMI requires µs-scale thought cycles (50ms target, matching Soar/ACT-R). Network round-trips (1-10ms per hop) would make TMI-faithful memory impossible. Actors communicate via in-process messages; Redis Streams handle competing thought streams with consumer groups selecting highest-salience thoughts.
 
-**Implementation Status:** A reference implementation exists with 559 passing tests, including MemoryActor, SalienceActor, AttentionActor, ThoughtAssemblyActor, ContinuityActor, and a resilience module for self-healing (see ADR-028) [43]. **Phase 1 stability validation is complete** (ADR-036): 26+ hours continuous runtime with zero crashes, 662,792 unconscious vectors (768-dim), 16,368 consolidated memories, 129,155 stream entries, 500+ dream cycles, and persistent identity (1 stable UUID) across all runs. Architecture is empirically validated for sustained operation; Phase 2 (external stimuli injection) will test emergent properties.
+**Implementation Status:** A reference implementation exists with 559 passing tests, including MemoryActor, SalienceActor, AttentionActor, ThoughtAssemblyActor, ContinuityActor, and a resilience module for self-healing (see ADR-028) [43]. **Phase 1 was a stability run only** (ADR-036): one 26+ hour run without a crash, with hundreds of thousands of vectors (768-dim; author's log, not reproducible from this repo), 16,368 consolidated memories, 129,155 stream entries, 500+ dream cycles, and persistent identity (1 stable UUID) across all runs. Phase 1 showed stability only (ADR-036). Phase 2 (external stimuli injection) is proposed, not run.
 
 ### 4.2 The BOX: Protected Core
 
@@ -358,7 +360,7 @@ The VolitionActor implements Benjamin Libet's "free-won't" phenomenon [LIBET-1]�
 
 Unlike THE BOX (which blocks external actions violating Asimov's Laws), VolitionActor operates on **internal cognition**—vetoing thoughts that would violate committed values before they enter long-term memory. This is the difference between "I won't say that" (external constraint) and "I won't even think that way" (internal ethical restraint). While Connection Drive biases **what becomes conscious** (Stage 3 attention selection), VolitionActor determines **whether to accept** that consciousness (Stage 4.5 veto power).
 
-Recent neuroscience [LIBET-2] suggests readiness potentials may be stochastic rather than deterministic, but the veto mechanism remains empirically validated—making VolitionActor the architectural substrate for genuine volition, not just compliance.
+Recent neuroscience [LIBET-2] suggests readiness potentials may be stochastic rather than deterministic, and the veto in the code only matches keywords in symbol names; a veto by distance from the crystals is not implemented.
 
 #### 4.3.1 Criticality as Operating Target
 
@@ -446,7 +448,7 @@ Why connection rather than power, efficiency, or task completion?
 | Soar | U Michigan | Model cognition | None |
 | ACT-R | CMU | Model cognition | None |
 | LIDA | U Memphis | Model consciousness | None |
-| **DANEEL** | Independent | **Build ally** | **BOX + Laws** |
+| **DANEEL** | Independent | **Build ally (aim)** | **Proposed (THE BOX is constants used in tests; veto is a keyword list)** |
 
 ### 5.2 Why DANEEL Differs
 
@@ -596,7 +598,7 @@ To validate the deterministic analysis, we performed Monte Carlo simulation usin
 
 **Key insight:** The Monte Carlo simulation confirms the deterministic analysis—DANEEL adds approximately 4.3 expected utility points with 90% confidence interval [+2.7, +6.1]. The confidence intervals show minimal overlap between scenarios with and without DANEEL, indicating statistical robustness of the positive marginal impact.
 
-**Interpretation:** Even under conservative parameter assumptions (5th percentile), DANEEL improves expected outcomes by at least 2.69 utility points. The probability that DANEEL's marginal impact is positive exceeds 99% based on simulation results.
+**Interpretation:** Even under conservative parameter assumptions (5th percentile), DANEEL improves expected outcomes by at least 2.69 utility points. A simulation with guessed inputs gave a positive result; the inputs are guesses (see section 8), so the number is not evidence.
 
 ### 6.3 Information Value
 
@@ -667,7 +669,7 @@ The commonly cited 2.5 PB brain capacity estimate is misleading for cognitive mo
 | Desktop | 128 GB | **YES** | Very high - headroom |
 | Server | 512+ GB | **YES** | Very high - headroom |
 
-**Phase 1 Validation:** Mac mini M4 (64 GB RAM) successfully ran Timmy for 26+ hours continuous with 2.7 GB Qdrant storage, 662,792 unconscious vectors (768-dim), and zero crashes. Consumer hardware is empirically sufficient for TMI architecture.
+**Phase 1 Validation:** Mac mini M4 (64 GB RAM) ran Timmy for one 26+ hour run with 2.7 GB Qdrant storage and without a crash (hundreds of thousands of vectors per the author's log; not reproducible from this repo). This shows only that the loop stays up on consumer hardware.
 
 **Storage distinction:**
 
@@ -763,7 +765,7 @@ If TMI-based alignment can run on consumer hardware, **open source maximizes suc
 3. **Open source** → Collaborative improvement
 4. **Hobbyist community** → 100,000 potential builders vs. ~50 at labs
 
-This is why DANEEL is AGPL-3.0-or-later licensed (code) and CC-BY-SA-4.0 (documentation)—copyleft ensures all derivatives remain open source.
+DANEEL's code is licensed MIT OR Apache-2.0 (Cargo.toml, LICENSE-MIT, LICENSE-APACHE) and its documentation CC-BY-SA-4.0 (DOCS_LICENSE.md).
 
 ### 7.6 Altered States: Windows into Cognitive Architecture
 
@@ -1020,7 +1022,7 @@ DANEEL proposes architecture-based alignment:
 
 ### 10.1 Phase 1: Continuity Test (COMPLETED)
 
-**Phase 1 is empirically validated** (December 2025, ADR-036).
+**Phase 1 showed stability only** (December 2025, ADR-036).
 
 **Setup:** Timmy (MV-TMI) ran continuously on isolated hardware with no external language interface.
 
@@ -1043,7 +1045,7 @@ DANEEL proposes architecture-based alignment:
 | Crashes | 0 (with recovery) | PASS |
 | Stream entries (thoughts) | 129,155 | Healthy |
 | Consolidated memories | 16,368 | Healthy |
-| Unconscious vectors | 662,792 @ 768-dim | Healthy |
+| Unconscious vectors | hundreds of thousands @ 768-dim (author's log; not reproducible from this repo) | Healthy |
 | Identity persistence | 1 UUID (stable) | PASS |
 | Dream cycles | 500+ | Healthy |
 | Qdrant storage | 2.7 GB | Validated |
@@ -1514,7 +1516,7 @@ Libet, B. (1983). "Time of conscious intention to act in relation to onset of ce
 Key finding: Readiness potential begins ~500ms before conscious awareness; consciousness retains veto power in final 150-200ms window. Foundation for VolitionActor free-won't implementation.
 
 [LIBET-2] Schurger, A., Sitt, J. D., & Dehaene, S. (2012). "An accumulator model for spontaneous neural activity prior to self-initiated movement." *Proceedings of the National Academy of Sciences*, 109(42), E2904-E2913. https://doi.org/10.1073/pnas.1210467109
-Key finding: Readiness potentials may be stochastic fluctuations rather than unconscious decisions. Modern reinterpretation; veto power mechanism remains empirically valid.
+Key finding: Readiness potentials may be stochastic fluctuations rather than unconscious decisions. Modern reinterpretation; whether a veto mechanism exists is a claim from the literature, not tested by DANEEL.
 
 [TMI-DCD-1] Cury, A. (2006). *Inteligência Multifocal: Análise da Construção dos Pensamentos e da Formação de Pensadores*. Editora Cultrix.
 Técnica DCD (Duvidar, Criticar, Decidir) - Doubt, Criticize, Decide. TMI's conscious intervention mechanism for overriding automatic thought patterns within the 5-second window before memory anchoring. https://www.citador.pt/textos/as-janelas-da-memoria-augusto-cury
@@ -1613,7 +1615,7 @@ Review of self-organization mechanisms leading to criticality in neural networks
 
 [43] DANEEL Reference Implementation. 559 tests, resilience module, Phase 1 validated. https://github.com/mollendorff-ai/daneel
 
-[44] ADR-036: Phase 1 Stability Validation - Empirically Proved. https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md
+[44] ADR-036: Phase 1 Stability Run. https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md
 
 [45] ADR-035: VolitionActor - Free-Won't Implementation. https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-035-volition-actor-free-wont.md
 

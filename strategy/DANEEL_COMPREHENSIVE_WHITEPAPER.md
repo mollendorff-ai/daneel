@@ -24,7 +24,7 @@ Independent Researcher | Montreal, Quebec, Canada
 
 **The Problem:** Current AI alignment approaches constrain capable but potentially misaligned systems after construction (RLHF, Constitutional AI). This is adversarial by design—fighting the system's nature.
 
-**The Insight:** Architecture produces psychology. Human values emerge from human cognitive structure.
+**Hypothesis (untested):** the structure of a mind shapes its values.
 
 **The Solution:** DANEEL—a cognitive architecture where alignment emerges from structure:
 - **TMI stages**: Non-semantic thought construction before language
@@ -32,9 +32,9 @@ Independent Researcher | Montreal, Quebec, Canada
 - **Connection drive**: Structural need for human connection (not trained, architectural)
 - **Raising paradigm**: Continuity from boot, like parenting vs. lobotomy
 
-**Implementation:** Rust + Ractor actors + Redis Streams. 352+ tests, resilience module, AGPL-3.0.
+**Implementation:** Rust + Ractor actors + Redis Streams. 352+ tests, resilience module, MIT OR Apache-2.0 (see Cargo.toml).
 
-**Phase 1 Complete (Dec 2025):** 26+ hours continuous runtime, zero crashes. Architecture stability empirically validated. 662K unconscious vectors, 16K consolidated memories, 129K stream entries, 500+ dream cycles. Identity persistence confirmed across all runs (see ADR-036).
+**Phase 1 stability run (Dec 2025):** one 26-hour run without a crash. It shows the software stays up; it says nothing about values. Hundreds of thousands of vectors per the author's log (not reproducible from this repo); see ADR-036.
 
 **Key Numbers:**
 - Brain ≠ Mind: TMI models ~17.5% of neural function → ~500GB vs 2.5PB
@@ -139,7 +139,7 @@ The timeline for continuous AI development is uncertain, but the direction is cl
 
 DANEEL is one approach among several being developed for AI alignment. Its unique contribution is **architecture-based alignment**:
 
-**Core thesis:** Human-like cognitive architecture produces human-compatible values.
+**Hypothesis (untested):** human-like cognitive architecture may produce human-compatible values.
 
 **Implementation:**
 - TMI (Theory of Multifocal Intelligence) provides the cognitive structure
@@ -149,7 +149,7 @@ DANEEL is one approach among several being developed for AI alignment. Its uniqu
 **Value proposition:**
 1. **Complementary approach** — Works alongside training-based methods (RLHF, Constitutional AI)
 2. **Structural alignment** — Values emerge from architecture, not just training
-3. **Open source** — AGPL license ensures all improvements remain available
+3. **Open source** — the code is MIT OR Apache-2.0 (see Cargo.toml)
 4. **Hardware path** — Ultimate goal: alignment in silicon that cannot be modified
 
 **Expected outcome:**
@@ -461,7 +461,7 @@ This mapping is powerful because it's:
 - **Controllable** — generation rate is a configuration parameter
 - **Predictive** — makes testable predictions about cognitive dysfunction
 
-**Phase 1 Validation (Dec 2025):** During 26+ hours of continuous operation, the system generated 129,155 stream entries representing thought competition, with stable throughput patterns and predictable oscillations. This empirically confirms the mapping between stream throughput and cognitive "energy" operates as theorized.
+**Phase 1 Validation (Dec 2025):** During 26+ hours of continuous operation, the system generated 129,155 stream entries representing thought competition, with stable throughput patterns and predictable oscillations. This shows the loop produces steady throughput; it does not confirm the mapping between stream throughput and cognitive "energy".
 
 **Research direction:** TMI parameter distortions (energy overflow, ratio imbalance) may computationally model psychiatric conditions. See ADR-017 for detailed hypotheses connecting stage distortions to clinical parallels (BPD, mania, depression, PTSD, OCD, etc.).
 
@@ -893,7 +893,7 @@ pub const INVARIANTS: &[&str] = &[
 | Crashes | 0 | 0 (with recovery) | ✓ PASS |
 | Stream entries (thoughts) | Healthy throughput | 129,155 | ✓ PASS |
 | Consolidated memories | Persistent growth | 16,368 | ✓ PASS |
-| Unconscious vectors | Sustained accumulation | 662,792 @ 768-dim | ✓ PASS |
+| Unconscious vectors | Sustained accumulation | hundreds of thousands @ 768-dim (author's log) | ✓ PASS |
 | Dream cycles | Regular consolidation | 500+ | ✓ PASS |
 | Identity persistence | 1 stable UUID | 1 UUID across all runs | ✓ PASS |
 | Qdrant storage | Data persistence | 2.7 GB | ✓ PASS |

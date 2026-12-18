@@ -20,7 +20,7 @@
 >
 > Read the full **[DISCLAIMER.md](DISCLAIMER.md)** before taking any of this at face value.
 
-**Architecture-based AI alignment.** Human-like cognitive structure → human-like values.
+**A hobby experiment in architecture-based AI alignment.** Hypothesis (untested): values held in a fixed part of a system that its learning cannot rewrite.
 
 Named for R. Daneel Olivaw — Asimov's robot who developed the Zeroth Law and became humanity's guardian for 20,000 years.
 
@@ -53,7 +53,7 @@ TMI is not validated science (it has no peer-reviewed basis). DANEEL borrows its
 | Pre-linguistic → Semantic | Dual-process theory | Fast intuition → slow reasoning |
 | **THE BOX** | *No equivalent* | Immutable architectural constraints |
 
-**TMI's unique contribution:** `connection_relevance` (THE BOX) — the architectural invariant that values *cannot be trained away* because they're structural, not learned.
+**TMI's unique contribution:** `connection_relevance` (THE BOX) — THE BOX is meant to hold values that the learning part cannot rewrite. Today it is constants checked mostly in tests, and anyone holding the code can change them.
 
 See [TMI Mainstream Mapping](docs/TMI_MAINSTREAM_MAPPING.md) for the complete analysis.
 
@@ -79,7 +79,7 @@ Last active February 2026. The loop builds, its unit tests pass, and it runs end
 | Metric (author's run, not reproducible from this repo) | Value |
 |--------|-------|
 | Runtime | 26+ hours, no crash |
-| Unconscious vectors | 804,547+ |
+| Unconscious vectors | hundreds of thousands (author's log; not reproducible from this repo) |
 | Consolidated memories | 18,000+ |
 | Dream cycles | 500+ |
 | Stream entries | 120,000+ |
