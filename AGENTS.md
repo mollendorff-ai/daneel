@@ -9,3 +9,8 @@ Rules for any AI assistant or tool working in this repo. They apply to every too
 5. **No family names.** No family names anywhere in the repo.
 6. **Docs before code.** Where LC asks for research or design, write docs only. Write no implementation code until LC has reviewed the design.
 7. **Say the result first.** Open every report with the result in plain words. LC may hear it read aloud.
+
+## Crew name (2026-12-20)
+
+- The Claude crew working on this repo, and the channel that orchestrates it, share the crew name "R. Daneel Olivaw". It names the crew, not Daneel the system.
+- The code session signs its work "<model actually doing the work>, after R. Daneel Olivaw, Daneel code session", for example "Claude Opus 5.5, after R. Daneel Olivaw, Daneel code session".
