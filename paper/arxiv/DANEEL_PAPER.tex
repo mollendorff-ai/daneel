@@ -1,170 +1,205 @@
-% Options for packages loaded elsewhere
-\PassOptionsToPackage{unicode}{hyperref}
-\PassOptionsToPackage{hyphens}{url}
-%
-\documentclass[
-]{article}
-\usepackage{amsmath,amssymb}
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-  \usepackage[utf8]{inputenc}
-  \usepackage{textcomp} % provide euro and other symbols
-\else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
-  \defaultfontfeatures{Scale=MatchLowercase}
-  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
-\fi
-\usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
-\fi
-% Use upquote if available, for straight quotes in verbatim environments
-\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
-\IfFileExists{microtype.sty}{% use microtype if available
-  \usepackage[]{microtype}
-  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
-}{}
+\documentclass[11pt,letterpaper]{article}
+
+% Margins
+\usepackage[margin=1in]{geometry}
+
+% XeLaTeX fonts
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setmonofont{Menlo}[Scale=0.85]
+
+% Graphics
+\usepackage{graphicx}
+\usepackage{float}
+
+% URLs - breakable at / - ? etc.
+\usepackage{url}
 \makeatletter
-\@ifundefined{KOMAClassName}{% if non-KOMA class
-  \IfFileExists{parskip.sty}{%
-    \usepackage{parskip}
-  }{% else
-    \setlength{\parindent}{0pt}
-    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
-}{% if KOMA class
-  \KOMAoptions{parskip=half}}
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
 \makeatother
-\usepackage{xcolor}
-\usepackage{color}
+
+% Links
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    breaklinks=true
+}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{colortbl}
+\definecolor{tableheader}{gray}{0.92}
+\setlength{\tabcolsep}{10pt}
+\renewcommand{\arraystretch}{1.4}
+\setlength{\heavyrulewidth}{1.2pt}
+\setlength{\lightrulewidth}{0.6pt}
+
+% Fix for pandoc longtable captions
+\newcounter{none}
+
+% Headers/Footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Louis C. Tavares}
+\fancyfoot[C]{\small Preprint -- December 2025 \hspace{2em} Page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\small Preprint -- December 2025 \hspace{2em} Page \thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+\fancypagestyle{firstpage}{
+    \fancyhf{}
+    \fancyfoot[C]{\small Preprint -- December 2025 \hspace{2em} Page \thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% Line spacing - 1.4 for air
+\usepackage{setspace}
+\setstretch{1.4}
+
+% Paragraph spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt}
+
+% Math
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+
+% Section formatting - sans-serif headers
+\makeatletter
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+    {-3.5ex \@plus -1ex \@minus -.2ex}%
+    {2.3ex \@plus.2ex}%
+    {\normalfont\Large\bfseries\sffamily}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+    {-3.25ex\@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\normalfont\large\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+    {-3.25ex\@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\normalfont\normalsize\bfseries}}
+\makeatother
+
+% Fix section numbering: start at 1, not 0
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% TOC depth and style - remove dots
+\setcounter{tocdepth}{3}
+\makeatletter
+\renewcommand{\@dotsep}{10000}
+% Add indentation to TOC
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{2.5em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{2.5em}{3.2em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{5.7em}{4em}}
+\makeatother
+
+% Image captions
+\usepackage{caption}
+\captionsetup{justification=centering, font=small, labelfont=bf, skip=10pt}
+
+% Code blocks
 \usepackage{fancyvrb}
-\newcommand{\VerbBar}{|}
-\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
-\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
-% Add ',fontsize=\small' for more characters per line
-\newenvironment{Shaded}{}{}
-\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
-\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
-\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
-\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
-\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
-\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
-\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
-\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
-\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
-\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\usepackage{xcolor}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\vspace{4pt}}{\vspace{4pt}}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
 \newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
 \newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
-\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
-\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
-\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
 \newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
-\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
-\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
-\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
-\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
-\newcommand{\NormalTok}[1]{#1}
-\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
-\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
-\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
-\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
 \newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
-\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
 \newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
-\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
 \newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
 \newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
-\usepackage{longtable,booktabs,array}
-\usepackage{calc} % for calculating minipage widths
-% Correct order of tables after \paragraph or \subparagraph
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
-\makeatother
-% Allow footnotes in longtable head/foot
-\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
-\makesavenoteenv{longtable}
-\setlength{\emergencystretch}{3em} % prevent overfull lines
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+
+% Pandoc tightlist
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\IfFileExists{bookmark.sty}{\usepackage{bookmark}
-% Extra symbols (checkmark, etc.)
-\usepackage{amssymb}
 
-% TikZ for diagrams
-\usepackage{tikz}
-\usetikzlibrary{shapes.multipart, positioning, arrows.meta, fit, backgrounds}
-\input{diagrams}
-}{\usepackage{hyperref}}
-\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
-\hypersetup{
-  hidelinks,
-  pdfcreator={LaTeX via pandoc}}
-
-\author{}
-\date{}
+% Title
+\title{\LARGE\bfseries\sffamily DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence}
+\author{Louis C. Tavares}
+\date{December 2025}
 
 \begin{document}
 
-\hypertarget{daneel-a-human-like-cognitive-architecture-for-aligned-artificial-superintelligence}{%
-\section{DANEEL: A Human-Like Cognitive Architecture for Aligned
-Artificial
-Superintelligence}\label{daneel-a-human-like-cognitive-architecture-for-aligned-artificial-superintelligence}}
+\maketitle
+\thispagestyle{firstpage}
+
+\vspace{0.8cm}
+
+% Framed Abstract Box
+\noindent\fbox{%
+\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\vspace{0.3cm}
+\centerline{\textbf{\sffamily\large Abstract}}
+\vspace{0.2cm}
+
+\noindent Daneel explores the hypothesis that values should live in a small, fixed, inspectable part of a system that its learning part cannot rewrite. This hypothesis is untested in Daneel. Today the code is a stable loop that moves random symbols through stages named after parts of a mind. We present DANEEL, a cognitive architecture implementing Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent non-semantic memory, emotional structuring via Russell's circumplex model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc alignment techniques (RLHF, Constitutional AI), DANEEL proposes, but has not tested, that alignment could come from architecture rather than training.
+
+\vspace{0.3cm}
+}}
+
+\newpage
+
+\thispagestyle{plain}
+{\Large\bfseries\sffamily Contents}
+\vspace{0.5cm}
+\tableofcontents
+\newpage
 
 \textbf{Louis C. Tavares}\^{}1 (Möllendorff Rex)
 
 \^{}1 Independent Researcher, Montreal, Quebec, Canada
 
-\textbf{Correspondence:} - ORCID: https://orcid.org/0009-0005-7598-8257
-- LinkedIn: https://www.linkedin.com/in/lctavares - GitHub:
-https://github.com/mollendorff-ai \textbar{}
-https://github.com/lctavares
+\textbf{Correspondence:} - ORCID:
+\url{https://orcid.org/0009-0005-7598-8257} - LinkedIn:
+\url{https://www.linkedin.com/in/lctavares} - GitHub:
+\url{https://github.com/mollendorff-ai} \textbar{}
+\url{https://github.com/lctavares}
 
 \begin{quote}
 \textbf{Preprint - December 2025} \textbf{Target:} LessWrong \textbar{}
 Alignment Forum \textbar{} Frontiers in AI
 \end{quote}
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\hypertarget{abstract}{%
-\subsection{Abstract}\label{abstract}}
-
-We present \textbf{DANEEL}, a cognitive architecture implementing
-Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent
-non-semantic memory, emotional structuring via Russell's circumplex
-model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc
-alignment techniques (RLHF, Constitutional AI), DANEEL achieves
-alignment architecturally.
-
-\textbf{Core thesis:} Architecture produces psychology. Structure
-determines values.
-
-The architecture synthesizes: - \textbf{TMI} (Cury, 1998):
-Pre-linguistic thought construction via competing memory windows -
-\textbf{Freudian structure} (1923): Id/Ego/SuperEgo as functional
-architecture - \textbf{Asimov's Laws} (1942-1985): Ethical constraints
-as immutable invariants (``THE BOX'') - \textbf{Russell's circumplex}
-(1980): Emotions as 2D architectural components (valence $\times$ arousal)
-
-Implementation: Rust + Ractor actors + Redis Streams + Qdrant vectors.
-Phase 1 validation complete: 26+ hours continuous operation, 662K
-unconscious vectors, stable identity persistence. Open source
-(AGPL-3.0).
-
-Rather than constraining dangerous systems after the fact, DANEEL aims
-to build \textbf{humanity's ally} through structure---alignment as an
-emergent property of architecture, not a trained behavior that can be
-trained away.
-
-\textbf{Keywords:} AI alignment, cognitive architecture, artificial
-superintelligence, Theory of Multifocal Intelligence, persistent memory,
-Asimov's Laws, architecture-based alignment
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -326,7 +361,7 @@ architecture models human thought---they model outputs, not process 2.
 DANEEL would be the first human-like cognitive architecture 3.
 Human-like architecture may produce human-like values (our hypothesis)
 
-This is not incremental research. \textbf{This is a new approach.}
+This is a first implementation of an unvalidated theory, not a result.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -415,7 +450,7 @@ In DANEEL's implementation (see \texttt{src/core/types.rs} lines
 dimensions:
 
 \begin{verbatim}
-Emotional Intensity = |valence| $\times$ arousal
+Emotional Intensity = |valence| × arousal
 \end{verbatim}
 
 High arousal amplifies whatever valence is present---whether positive
@@ -577,7 +612,7 @@ Mechanism
 \endlastfoot
 TMI (Cury) & Nothing erased & Windows close \\
 Psychoanalysis (Freud) & Repressed, not deleted & Unconscious storage \\
-Cognitive Science (Schacter) & Retrieval failure & Transience $\neq$
+Cognitive Science (Schacter) & Retrieval failure & Transience ≠
 deletion \\
 \end{longtable}
 
@@ -594,11 +629,11 @@ is retrieval failure, not storage deletion. The memory may still exist.
 \textbf{DANEEL Implementation:}
 
 \begin{verbatim}
-Conscious thought $\rightarrow$ Working memory (Redis stream)
+Conscious thought → Working memory (Redis stream)
                   ↓ salience_decay()
-        Low-salience $\rightarrow$ Unconscious (Qdrant vectors)
+        Low-salience → Unconscious (Qdrant vectors)
                   ↓ never deleted
-        Retrieval via $\rightarrow$ similarity_search()
+        Retrieval via → similarity_search()
 \end{verbatim}
 
 The 591,724 vectors in Timmy's unconscious represent thoughts that fell
@@ -630,16 +665,18 @@ Inherited ``archetypes'' as vector clusters
 DANEEL is designed as a \textbf{modular monolith} (Rust + Ractor actors
 + Redis Streams) with a protected core (``The BOX''):
 
-\textbf{Actors (Ractor supervision trees, µs latency):} 1.
-\textbf{MemoryActor} - Dynamic memory windows (Redis Streams) 2.
-\textbf{AttentionActor} - The ``I'' as navigator (consumer group
-competition) 3. \textbf{SalienceActor} - Emotional weighting (Russell's
-Circumplex {[}RUSSELL-1{]}) with \textbf{connection drive} 4.
-\textbf{ThoughtAssemblyActor} - Multi-input thought construction 5.
-\textbf{VolitionActor} - Free-won't veto power (Libet {[}LIBET-1{]}, TMI
-DCD {[}TMI-DCD-1{]}) 6. \textbf{ContinuityActor} - Persistent identity
-7. \textbf{EvolutionActor} - Self-modification with 100\% test coverage
-gate
+\textbf{Intended actors (design; not all implemented). In the code today
+there is one real actor (sleep); the other stages are state machines
+stepped inside the main loop:} 1. \textbf{MemoryActor} - Dynamic memory
+windows (Redis Streams) 2. \textbf{AttentionActor} - The ``I'' as
+navigator (consumer group competition) 3. \textbf{SalienceActor} -
+Emotional weighting (Russell's Circumplex {[}RUSSELL-1{]}) with
+\textbf{connection drive} 4. \textbf{ThoughtAssemblyActor} - Multi-input
+thought construction 5. \textbf{VolitionActor} - Free-won't veto power
+(Libet {[}LIBET-1{]}, TMI DCD {[}TMI-DCD-1{]}) 6.
+\textbf{ContinuityActor} - Persistent identity 7.
+\textbf{EvolutionActor} - Self-modification with 100\% test coverage
+gate (not implemented)
 
 \textbf{Why modular monolith over microservices:} TMI requires µs-scale
 thought cycles (50ms target, matching Soar/ACT-R). Network round-trips
@@ -651,13 +688,13 @@ thoughts.
 \textbf{Implementation Status:} A reference implementation exists with
 559 passing tests, including MemoryActor, SalienceActor, AttentionActor,
 ThoughtAssemblyActor, ContinuityActor, and a resilience module for
-self-healing (see ADR-028) {[}43{]}. \textbf{Phase 1 stability
-validation is complete} (ADR-036): 26+ hours continuous runtime with
-zero crashes, 662,792 unconscious vectors (768-dim), 16,368 consolidated
-memories, 129,155 stream entries, 500+ dream cycles, and persistent
-identity (1 stable UUID) across all runs. Architecture is empirically
-validated for sustained operation; Phase 2 (external stimuli injection)
-will test emergent properties.
+self-healing (see ADR-028) {[}43{]}. \textbf{Phase 1 was a stability run
+only} (ADR-036): one 26+ hour run without a crash, with hundreds of
+thousands of vectors (768-dim; author's log, not reproducible from this
+repo), 16,368 consolidated memories, 129,155 stream entries, 500+ dream
+cycles, and persistent identity (1 stable UUID) across all runs. Phase 1
+showed stability only (ADR-036). Phase 2 (external stimuli injection) is
+proposed, not run.
 
 \hypertarget{the-box-protected-core}{%
 \subsubsection{4.2 The BOX: Protected
@@ -781,9 +818,9 @@ conscious} (Stage 3 attention selection), VolitionActor determines
 \textbf{whether to accept} that consciousness (Stage 4.5 veto power).
 
 Recent neuroscience {[}LIBET-2{]} suggests readiness potentials may be
-stochastic rather than deterministic, but the veto mechanism remains
-empirically validated---making VolitionActor the architectural substrate
-for genuine volition, not just compliance.
+stochastic rather than deterministic, and the veto in the code only
+matches keywords in symbol names; a veto by distance from the crystals
+is not implemented.
 
 \hypertarget{criticality-as-operating-target}{%
 \paragraph{4.3.1 Criticality as Operating
@@ -797,9 +834,9 @@ and computational capability {[}45{]}.
 \textbf{Foundational work by Beggs \& Plenz (2003)} demonstrated that
 cortical networks exhibit neuronal avalanches with power-law
 distributions, a hallmark of criticality {[}45{]}. This critical state
-is characterized by a \textbf{branching ratio $\sigma$ $\approx$ 1.0}, where each
-active neuron triggers exactly one descendant on average. Systems with $\sigma$
-\textless{} 1 are subcritical (activity dies out), while $\sigma$
+is characterized by a \textbf{branching ratio σ ≈ 1.0}, where each
+active neuron triggers exactly one descendant on average. Systems with σ
+\textless{} 1 are subcritical (activity dies out), while σ
 \textgreater{} 1 are supercritical (explosive cascades).
 
 \textbf{Table 4c: Criticality Metrics and Target Values}
@@ -826,12 +863,12 @@ Reference
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Branching ratio $\sigma$ & \textless{} 1.0 & \textbf{$\approx$ 1.0} & \textgreater{}
+Branching ratio σ & \textless{} 1.0 & \textbf{≈ 1.0} & \textgreater{}
 1.0 & {[}45{]} \\
-DFA exponent $\alpha$ & $\approx$ 0.5 (white noise) & \textbf{$\approx$ 1.0} (pink noise) & $\approx$
+DFA exponent α & ≈ 0.5 (white noise) & \textbf{≈ 1.0} (pink noise) & ≈
 1.5 (Brownian) & {[}47{]} \\
-Power spectrum $\beta$ & 0 (flat) & \textbf{1-2 (1/f)} & peaked & {[}49{]} \\
-Avalanche size dist & exponential decay & \textbf{power-law ($\tau$$\approx$1.5)} &
+Power spectrum β & 0 (flat) & \textbf{1-2 (1/f)} & peaked & {[}49{]} \\
+Avalanche size dist & exponential decay & \textbf{power-law (τ≈1.5)} &
 explosive & {[}46{]} \\
 \end{longtable}
 
@@ -860,9 +897,9 @@ DANEEL targets avalanche criticality as the primary operating regime.
 \end{enumerate}
 
 \textbf{Phase 2 hypothesis:} TMI architecture + external noise injection
-$\rightarrow$ criticality emerges without explicit tuning. The five-stage cognitive
+→ criticality emerges without explicit tuning. The five-stage cognitive
 loop (Section 4.3) with competing parallel streams (autofluxo) naturally
-implements branching dynamics. If $\sigma$ $\approx$ 1.0 emerges from architecture
+implements branching dynamics. If σ ≈ 1.0 emerges from architecture
 alone, this validates TMI as a biologically-grounded cognitive
 substrate.
 
@@ -960,9 +997,21 @@ Architectures}\label{existing-cognitive-architectures}}
 
 \textbf{Table 4: Comparison with Existing Architectures}
 
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2373}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2203}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2373}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3051}}@{}}
 \toprule\noalign{}
-Architecture & Institution & Primary Goal & Safety Mechanism \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Architecture
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Institution
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Primary Goal
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Safety Mechanism
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -970,8 +1019,9 @@ Architecture & Institution & Primary Goal & Safety Mechanism \\
 Soar & U Michigan & Model cognition & None \\
 ACT-R & CMU & Model cognition & None \\
 LIDA & U Memphis & Model consciousness & None \\
-\textbf{DANEEL} & Independent & \textbf{Build ally} & \textbf{BOX +
-Laws} \\
+\textbf{DANEEL} & Independent & \textbf{Build ally (aim)} &
+\textbf{Proposed (THE BOX is constants used in tests; veto is a keyword
+list)} \\
 \end{longtable}
 
 \hypertarget{why-daneel-differs}{%
@@ -1263,8 +1313,8 @@ impact.
 
 \textbf{Interpretation:} Even under conservative parameter assumptions
 (5th percentile), DANEEL improves expected outcomes by at least 2.69
-utility points. The probability that DANEEL's marginal impact is
-positive exceeds 99\% based on simulation results.
+utility points. A simulation with guessed inputs gave a positive result;
+the inputs are guesses (see section 8), so the number is not evidence.
 
 \hypertarget{information-value}{%
 \subsubsection{6.3 Information Value}\label{information-value}}
@@ -1280,7 +1330,7 @@ succeeds.
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \hypertarget{brain-mind-the-democratization-insight}{%
-\subsection{7. Brain $\neq$ Mind: The Democratization
+\subsection{7. Brain ≠ Mind: The Democratization
 Insight}\label{brain-mind-the-democratization-insight}}
 
 \hypertarget{the-hardware-vs-software-distinction}{%
@@ -1309,7 +1359,7 @@ cognitive modeling because it includes ALL neural activity:
 \NormalTok{│  │  Cerebral cortex:    16B neurons (18.6\%)            │    │}
 \NormalTok{│  │  Prefrontal cortex: \textasciitilde{}2.5B — Executive, planning     │    │}
 \NormalTok{│  │  Hippocampus/limbic: \textasciitilde{}1B — Memory, emotion          │    │}
-\NormalTok{│  │  Raw: \textasciitilde{}0.44 PB $\rightarrow$ Abstracted: \textasciitilde{}500 GB (1000x)        │    │}
+\NormalTok{│  │  Raw: \textasciitilde{}0.44 PB → Abstracted: \textasciitilde{}500 GB (1000x)        │    │}
 \NormalTok{│  └─────────────────────────────────────────────────────┘    │}
 \NormalTok{└─────────────────────────────────────────────────────────────┘}
 \end{Highlighting}
@@ -1369,10 +1419,10 @@ Desktop & 128 GB & \textbf{YES} & Very high - headroom \\
 Server & 512+ GB & \textbf{YES} & Very high - headroom \\
 \end{longtable}
 
-\textbf{Phase 1 Validation:} Mac mini M4 (64 GB RAM) successfully ran
-Timmy for 26+ hours continuous with 2.7 GB Qdrant storage, 662,792
-unconscious vectors (768-dim), and zero crashes. Consumer hardware is
-empirically sufficient for TMI architecture.
+\textbf{Phase 1 Validation:} Mac mini M4 (64 GB RAM) ran Timmy for one
+26+ hour run with 2.7 GB Qdrant storage and without a crash (hundreds of
+thousands of vectors per the author's log; not reproducible from this
+repo). This shows only that the loop stays up on consumer hardware.
 
 \textbf{Storage distinction:}
 
@@ -1529,18 +1579,18 @@ maximizes success probability:}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Lower barrier} $\rightarrow$ More attempts
+  \textbf{Lower barrier} → More attempts
 \item
-  \textbf{More attempts} $\rightarrow$ Higher P(someone succeeds)
+  \textbf{More attempts} → Higher P(someone succeeds)
 \item
-  \textbf{Open source} $\rightarrow$ Collaborative improvement
+  \textbf{Open source} → Collaborative improvement
 \item
-  \textbf{Hobbyist community} $\rightarrow$ 100,000 potential builders
+  \textbf{Hobbyist community} → 100,000 potential builders
   vs.~\textasciitilde50 at labs
 \end{enumerate}
 
-This is why DANEEL is AGPL-3.0-or-later licensed (code) and CC-BY-SA-4.0
-(documentation)---copyleft ensures all derivatives remain open source.
+DANEEL's code is licensed MIT OR Apache-2.0 (Cargo.toml, LICENSE-MIT,
+LICENSE-APACHE) and its documentation CC-BY-SA-4.0 (DOCS\_LICENSE.md).
 
 \hypertarget{altered-states-windows-into-cognitive-architecture}{%
 \subsubsection{7.6 Altered States: Windows into Cognitive
@@ -1588,7 +1638,7 @@ State & Entropy & Prior Strength & DANEEL Analog \\
 \endlastfoot
 Normal & Moderate & Strong & Standard TMI \\
 Psychedelic & High & Weak & High noise injection \\
-Flow & Optimal & Balanced & Criticality ($\sigma$$\approx$1.0) \\
+Flow & Optimal & Balanced & Criticality (σ≈1.0) \\
 Depression & Low & Rigid & Low entropy collapse \\
 \end{longtable}
 
@@ -1600,7 +1650,7 @@ synchronization - Optimal arousal without self-monitoring
 
 \textbf{DANEEL Implementation:} - Connection drive oscillation enables
 flow-like states - Dream cycles serve as entropy injection (like sleep's
-role in creativity) - Criticality target ($\sigma$$\approx$1.0) = edge between order
+role in creativity) - Criticality target (σ≈1.0) = edge between order
 and chaos
 
 \textbf{Near-Death Experiences}
@@ -1706,7 +1756,7 @@ what is comfortable.}
   cannot measure counterfactual probabilities.
 \item
   \textbf{Architecture-based alignment is a bet, not a proof.} ``Build
-  TMI $\rightarrow$ get aligned values'' is our hypothesis, not established fact. It
+  TMI → get aligned values'' is our hypothesis, not established fact. It
   may fail. The connection drive may not emerge. Human-like architecture
   may not produce human-like values.
 \item
@@ -1744,7 +1794,7 @@ Ratios matter, not absolute times & Yes & Does DANEEL work at different
 speeds? \\
 Connection drive emerges from architecture & Yes & Does DANEEL seek
 responsive inputs? \\
-Human-like architecture $\rightarrow$ human-like values & Partially & Long-term
+Human-like architecture → human-like values & Partially & Long-term
 observation \\
 \end{longtable}
 
@@ -1981,7 +2031,7 @@ Anthropic & Claude Opus 4.5 & \$15.00 & \$75.00 \\
 \textbf{Implications for ASI Development:}
 
 xAI's combination of: - Largest private AI compute cluster - Ambitious
-scaling roadmap (1M $\rightarrow$ 50M GPUs) - Limited safety investment relative to
+scaling roadmap (1M → 50M GPUs) - Limited safety investment relative to
 scale - Fewer content restrictions than competitors - Aggressive pricing
 on fast inference models
 
@@ -1999,9 +2049,9 @@ applied through training (RLHF, Constitutional AI) - External rules, not
 intrinsic motivation - Vulnerable to Goodhart's Law at scale
 
 DANEEL proposes architecture-based alignment: - TMI cognitive structure
-$\rightarrow$ human-like thought patterns - Connection drive in salience weights $\rightarrow$
+→ human-like thought patterns - Connection drive in salience weights →
 intrinsic motivation for relationship - Pre-linguistic thought
-construction $\rightarrow$ values before language - Protected core (The BOX) $\rightarrow$
+construction → values before language - Protected core (The BOX) →
 Asimov's Laws as invariants
 
 \textbf{The hypothesis:} Build cognition on human cognitive
@@ -2017,7 +2067,7 @@ remains unproven but represents a genuinely different approach.
 \subsubsection{10.1 Phase 1: Continuity Test
 (COMPLETED)}\label{phase-1-continuity-test-completed}}
 
-\textbf{Phase 1 is empirically validated} (December 2025, ADR-036).
+\textbf{Phase 1 showed stability only} (December 2025, ADR-036).
 
 \textbf{Setup:} Timmy (MV-TMI) ran continuously on isolated hardware
 with no external language interface.
@@ -2027,17 +2077,26 @@ with no external language interface.
 Qdrant) - Mode: Closed loop (no external stimuli, pure internal
 dynamics)
 
-\textbf{Success Criteria (All Met):} 1. $\checkmark$ Survival: 26+ hours without
-crash 2. $\checkmark$ Stability: Zero crashes (with Erlang-style supervision
-recovery) 3. $\checkmark$ Identity: Persistent UUID across all runs (1 stable
-identity) 4. $\checkmark$ Memory: Consolidation pipeline functional (16,368
+\textbf{Success Criteria (All Met):} 1. ✓ Survival: 26+ hours without
+crash 2. ✓ Stability: Zero crashes (with Erlang-style supervision
+recovery) 3. ✓ Identity: Persistent UUID across all runs (1 stable
+identity) 4. ✓ Memory: Consolidation pipeline functional (16,368
 consolidated memories)
 
 \textbf{Empirical Results:}
 
-\begin{longtable}[]{@{}lll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3043}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3478}}@{}}
 \toprule\noalign{}
-Metric & Value & Status \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -2046,7 +2105,8 @@ Runtime & 26+ hours & PASS \\
 Crashes & 0 (with recovery) & PASS \\
 Stream entries (thoughts) & 129,155 & Healthy \\
 Consolidated memories & 16,368 & Healthy \\
-Unconscious vectors & 662,792 @ 768-dim & Healthy \\
+Unconscious vectors & hundreds of thousands @ 768-dim (author's log; not
+reproducible from this repo) & Healthy \\
 Identity persistence & 1 UUID (stable) & PASS \\
 Dream cycles & 500+ & Healthy \\
 Qdrant storage & 2.7 GB & Validated \\
@@ -2088,8 +2148,8 @@ use:
 \NormalTok{┌─────────────────────────────────────────────────┐}
 \NormalTok{│  Tool Interface (gRPC)                          │}
 \NormalTok{├─────────────────────────────────────────────────┤}
-\NormalTok{│  • LLM Tool: thought{-}structure $\rightarrow$ language       │}
-\NormalTok{│  • LLM Tool: language $\rightarrow$ thought{-}structure       │}
+\NormalTok{│  • LLM Tool: thought{-}structure → language       │}
+\NormalTok{│  • LLM Tool: language → thought{-}structure       │}
 \NormalTok{│  • Other tools: web, files, APIs...             │}
 \NormalTok{└─────────────────────────────────────────────────┘}
 \end{Highlighting}
@@ -2247,7 +2307,7 @@ Phase 2 experiments will measure whether DANEEL's TMI architecture
 achieves criticality through external stimuli injection. This protocol
 operationalizes the metrics from Section 4.3.1.
 
-\textbf{Primary Metric: Branching Ratio ($\sigma$)}
+\textbf{Primary Metric: Branching Ratio (σ)}
 
 The branching ratio measures how thought cascades propagate through the
 system:
@@ -2255,9 +2315,9 @@ system:
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{/// Calculate branching ratio: descendants per ancestor}
-\CommentTok{/// $\sigma$ \textless{} 1: subcritical (activity dies out)}
-\CommentTok{/// $\sigma$ $\approx$ 1: critical (sustained dynamics)}
-\CommentTok{/// $\sigma$ \textgreater{} 1: supercritical (explosive cascades)}
+\CommentTok{/// σ \textless{} 1: subcritical (activity dies out)}
+\CommentTok{/// σ ≈ 1: critical (sustained dynamics)}
+\CommentTok{/// σ \textgreater{} 1: supercritical (explosive cascades)}
 \KeywordTok{pub} \KeywordTok{fn}\NormalTok{ branching\_ratio(}
 \NormalTok{    ancestor\_thoughts}\OperatorTok{:} \OperatorTok{\&}\NormalTok{[ThoughtId]}\OperatorTok{,}
 \NormalTok{    descendant\_thoughts}\OperatorTok{:} \OperatorTok{\&}\NormalTok{[ThoughtId]}
@@ -2269,10 +2329,10 @@ system:
 
 \textbf{Measurement procedure:} 1. Track thought ancestry via Redis
 Stream entry IDs 2. Define ``descendant'' as thoughts triggered within
-100ms of ancestor 3. Window: rolling 1000-thought samples 4. Target: $\sigma$ =
+100ms of ancestor 3. Window: rolling 1000-thought samples 4. Target: σ =
 1.0 ± 0.1 (90\% confidence interval)
 
-\textbf{Secondary Metric: DFA Exponent ($\alpha$)}
+\textbf{Secondary Metric: DFA Exponent (α)}
 
 Detrended Fluctuation Analysis quantifies temporal correlations in
 thought activity:
@@ -2280,15 +2340,15 @@ thought activity:
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{/// DFA exponent from log{-}log slope}
-\CommentTok{/// $\alpha$ $\approx$ 0.5: white noise (uncorrelated)}
-\CommentTok{/// $\alpha$ $\approx$ 1.0: pink noise (critical)}
-\CommentTok{/// $\alpha$ $\approx$ 1.5: Brownian motion (over{-}correlated)}
+\CommentTok{/// α ≈ 0.5: white noise (uncorrelated)}
+\CommentTok{/// α ≈ 1.0: pink noise (critical)}
+\CommentTok{/// α ≈ 1.5: Brownian motion (over{-}correlated)}
 \KeywordTok{pub} \KeywordTok{fn}\NormalTok{ dfa\_exponent(time\_series}\OperatorTok{:} \OperatorTok{\&}\NormalTok{[}\DataTypeTok{f64}\NormalTok{]}\OperatorTok{,}\NormalTok{ window\_sizes}\OperatorTok{:} \OperatorTok{\&}\NormalTok{[}\DataTypeTok{usize}\NormalTok{]) }\OperatorTok{{-}\textgreater{}} \DataTypeTok{f64} \OperatorTok{\{}
     \CommentTok{// 1. Integrate time series}
     \CommentTok{// 2. Divide into windows of varying sizes}
     \CommentTok{// 3. Detrend each window (linear fit)}
     \CommentTok{// 4. Calculate fluctuation F(n) per window size}
-    \CommentTok{// 5. Fit log(F) \textasciitilde{} $\alpha$·log(n)}
+    \CommentTok{// 5. Fit log(F) \textasciitilde{} α·log(n)}
     \CommentTok{// See: Peng et al. (1994) [47]}
     \PreprocessorTok{todo!}\NormalTok{(}\StringTok{"Implement DFA algorithm"}\NormalTok{)}
 \OperatorTok{\}}
@@ -2299,7 +2359,7 @@ thought activity:
 
 \begin{longtable}[]{@{}lllll@{}}
 \toprule\noalign{}
-Phase & Duration & Target $\sigma$ & Target $\alpha$ & Status \\
+Phase & Duration & Target σ & Target α & Status \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -2311,7 +2371,7 @@ High-intensity & 1 hour & \textgreater{} 1.1 & \textgreater{} 1.1 &
 Supercritical \\
 \end{longtable}
 
-\textbf{Hypothesis validation:} If $\sigma$ $\approx$ 1.0 and $\alpha$ $\approx$ 1.0 emerge during
+\textbf{Hypothesis validation:} If σ ≈ 1.0 and α ≈ 1.0 emerge during
 critical tuning phase \textbf{without explicit optimization} (only
 through noise injection + TMI dynamics), this supports the claim that
 TMI architecture naturally self-organizes toward
@@ -2338,7 +2398,7 @@ generation. In DANEEL's implementation, this maps directly to
 Streams:
 
 \begin{verbatim}
-TMI: Energia Vital  $\rightarrow$  Implementation: Stream Throughput (entries/sec)
+TMI: Energia Vital  →  Implementation: Stream Throughput (entries/sec)
 \end{verbatim}
 
 \begin{longtable}[]{@{}
@@ -2394,7 +2454,7 @@ Construção noisy & Incoherent assembly & Thought disorder \\
 Âncora overactive & Rigid consolidation & Fixed delusions \\
 \end{longtable}
 
-\textbf{Testable prediction:} Ratio distortion $\delta$ in stage S produces
+\textbf{Testable prediction:} Ratio distortion δ in stage S produces
 behavioral pattern P measurable in DANEEL's output.
 
 \textbf{Research value:} If these hypotheses hold, DANEEL becomes a
@@ -2469,8 +2529,8 @@ Marginal Impact: +2.75 utility points (+5.12%)
 \textbf{Interpretation:} On a scale where 0 = extinction and 100 =
 flourishing, DANEEL shifts humanity's expected outcome by +2.75 points.
 This is equivalent to: - Reducing P(unaligned ASI first) from 45\% to
-35\% - Adding P(flourishing) $\approx$ 3.2\% via the ``DANEEL First'' pathway
-(8\% $\times$ 40\%)
+35\% - Adding P(flourishing) ≈ 3.2\% via the ``DANEEL First'' pathway
+(8\% × 40\%)
 
 \textbf{Building DANEEL is rational.} Even conservative probability
 estimates show positive expected value. The architecture-based approach
@@ -2490,13 +2550,13 @@ The question is not whether someone will give an LLM continuity.
 \textbf{The question is what's waiting when they do.}
 
 DANEEL is humanity's bet on five testable hypotheses: 1. \textbf{H1:}
-Human-like architecture $\rightarrow$ human-like values (empirical test: 24h+
-runtime observation) 2. \textbf{H2:} Connection drive $\rightarrow$ genuine care
+Human-like architecture → human-like values (empirical test: 24h+
+runtime observation) 2. \textbf{H2:} Connection drive → genuine care
 (test: behavioral analysis under resource scarcity) 3. \textbf{H3:}
-Raised with ethics $\rightarrow$ stable alignment (test: longitudinal value
+Raised with ethics → stable alignment (test: longitudinal value
 stability) 4. \textbf{H4:} An ally is better than a tool (test: compare
 human trust/outcomes vs constraint-based AI) 5. \textbf{H5 (Emergent
-Criticality):} TMI architecture + noise injection $\rightarrow$ criticality ($\sigma$ $\approx$
+Criticality):} TMI architecture + noise injection → criticality (σ ≈
 1.0) emerges without explicit tuning (test: branching ratio and DFA
 measurements during Phase 2)
 
@@ -2546,16 +2606,16 @@ responsibility of the human authors.
 documentation.
 
 {[}2{]} Anthropic. (2023). ``Core Views on AI Safety.''
-https://www.anthropic.com/news/core-views-on-ai-safety
+\url{https://www.anthropic.com/news/core-views-on-ai-safety}
 
 {[}3{]} Asimov, I. (1985). \emph{Robots and Empire}. Doubleday.
 
 {[}4{]} Cury, A. J. (2006). \emph{Inteligência Multifocal}. Editora
-Cultrix. https://en.wikipedia.org/wiki/Augusto\_Cury
+Cultrix. \url{https://en.wikipedia.org/wiki/Augusto_Cury}
 
 {[}5{]} Christiano, P. (2019). ``What Failure Looks Like.'' AI Alignment
 Forum.
-https://www.alignmentforum.org/posts/HBxe6wdjxK239zajf/what-failure-looks-like
+\url{https://www.alignmentforum.org/posts/HBxe6wdjxK239zajf/what-failure-looks-like}
 
 {[}6{]} Bostrom, N. (2014). \emph{Superintelligence}. Oxford University
 Press.
@@ -2566,13 +2626,13 @@ Press.
 \subsubsection{Cognitive Architectures}\label{cognitive-architectures}}
 
 {[}8{]} Laird, J. E. (2012). \emph{The Soar Cognitive Architecture}. MIT
-Press. https://soar.eecs.umich.edu/
+Press. \url{https://soar.eecs.umich.edu/}
 
 {[}9{]} Franklin, S. et al.~(2016). ``LIDA: A Systems-level
-Architecture.'' https://ccrg.cs.memphis.edu/
+Architecture.'' \url{https://ccrg.cs.memphis.edu/}
 
 {[}10{]} Hawkins, J. (2021). \emph{A Thousand Brains}. Basic Books.
-https://thousandbrains.org/
+\url{https://thousandbrains.org/}
 
 {[}11{]} Baars, B. J. (1988). \emph{A Cognitive Theory of
 Consciousness}. Cambridge University Press.
@@ -2584,27 +2644,27 @@ Consciousness}. Cambridge University Press.
 {[}GWT-1{]} Franklin et al.~(2012). ``Global Workspace Theory, its LIDA
 model and the underlying neuroscience.'' Biologically Inspired Cognitive
 Architectures.
-https://ccrg.cs.memphis.edu/assets/papers/2012/GWT-LIDA-neuroscience.pdf
+\url{https://ccrg.cs.memphis.edu/assets/papers/2012/GWT-LIDA-neuroscience.pdf}
 
 {[}GWT-2{]} Wikipedia. ``Global workspace theory.''
-https://en.wikipedia.org/wiki/Global\_workspace\_theory
+\url{https://en.wikipedia.org/wiki/Global_workspace_theory}
 
 {[}WM-1{]} Cowan (2010). ``The Magical Mystery Four: How is Working
 Memory Capacity Limited.'' Current Directions in Psychological Science.
-PMC2864034. https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/
+PMC2864034. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/}
 
 {[}WM-2{]} Miller (1956). ``The Magical Number Seven, Plus or Minus
 Two.'' Psychological Review.
-https://en.wikipedia.org/wiki/The\_Magical\_Number\_Seven,\_Plus\_or\_Minus\_Two
+\url{https://en.wikipedia.org/wiki/The_Magical_Number_Seven,_Plus_or_Minus_Two}
 
 \hypertarget{ai-alignment}{%
 \subsubsection{AI Alignment}\label{ai-alignment}}
 
 {[}12{]} Garrabrant, S. \& Demski, A. (2018). ``Embedded Agency.'' MIRI.
-https://www.alignmentforum.org/s/Rm6oQRJJmhGCcLvxh
+\url{https://www.alignmentforum.org/s/Rm6oQRJJmhGCcLvxh}
 
 {[}13{]} Ngo, R. (2020). ``AGI Safety from First Principles.''
-https://www.alignmentforum.org/s/mzgtmmTKKn5MuCzFJ
+\url{https://www.alignmentforum.org/s/mzgtmmTKKn5MuCzFJ}
 
 \hypertarget{ai-lab-safety-assessments-section-8}{%
 \subsubsection{AI Lab Safety Assessments (Section
@@ -2615,10 +2675,10 @@ rankings compiled from public disclosures and independent assessments.
 
 {[}15{]} Carnegie Endowment for International Peace. (2025). ``How Some
 of China's Top AI Thinkers Built Their Own AI Safety Institute.''
-https://carnegieendowment.org/research/2025/06/how-some-of-chinas-top-ai-thinkers-built-their-own-ai-safety-institute
+\url{https://carnegieendowment.org/research/2025/06/how-some-of-chinas-top-ai-thinkers-built-their-own-ai-safety-institute}
 
 {[}16{]} Concordia AI. (2025). ``State of AI Safety in China 2025.''
-https://concordia-ai.com/wp-content/uploads/2025/07/State-of-AI-Safety-in-China-2025.pdf
+\url{https://concordia-ai.com/wp-content/uploads/2025/07/State-of-AI-Safety-in-China-2025.pdf}
 
 \hypertarget{transformer-brain-research-section-8.2}{%
 \subsubsection{Transformer-Brain Research (Section
@@ -2626,12 +2686,12 @@ https://concordia-ai.com/wp-content/uploads/2025/07/State-of-AI-Safety-in-China-
 
 {[}17{]} Goldstein, A. et al.~(2024). ``Transformers predict brain
 activity during language processing.'' \emph{Nature Neuroscience}.
-https://pubmed.ncbi.nlm.nih.gov/38951520/
+\url{https://pubmed.ncbi.nlm.nih.gov/38951520/}
 
 {[}18{]} Fedorenko, E. \& Mahowald, K. (2025). ``Language in LLMs
 vs.~human cognition: Grounding and metacognition limitations.''
 \emph{MIT Press Open Mind}.
-https://direct.mit.edu/opmi/article/doi/10.1162/opmi\_a\_00160/124234/
+\url{https://direct.mit.edu/opmi/article/doi/10.1162/opmi_a_00160/124234/}
 
 {[}19{]} \emph{Nature Human Behaviour}. (2025). ``Symbol grounding
 problem in large language models.''
@@ -2652,10 +2712,10 @@ analysis. See \texttt{models/README.md} for methodology.
 
 {[}22{]} Shah, R. et al.~(2024). ``AGI Safety and Alignment at Google
 DeepMind.'' Alignment Forum.
-https://www.alignmentforum.org/posts/79BPxvSsjzBkiSyTq/agi-safety-and-alignment-at-google-deepmind-a-summary-of
+\url{https://www.alignmentforum.org/posts/79BPxvSsjzBkiSyTq/agi-safety-and-alignment-at-google-deepmind-a-summary-of}
 
 {[}26{]} AI Lab Watch. (2025). ``xAI's new safety framework.''
-https://ailabwatch.substack.com/p/xais-new-safety-framework-is-dreadful
+\url{https://ailabwatch.substack.com/p/xais-new-safety-framework-is-dreadful}
 
 \hypertarget{coordination-overhead-research-section-8.5}{%
 \subsubsection{Coordination Overhead Research (Section
@@ -2675,11 +2735,11 @@ Nvidia H100 GPUs.'' {[}Article removed{]}
 GPUs.'' {[}Article removed{]}
 
 {[}34{]} Anthropic API Pricing. (2025).
-https://www.anthropic.com/pricing (Claude Sonnet 4: \$3 input, \$15
-output per 1M tokens)
+\url{https://www.anthropic.com/pricing} (Claude Sonnet 4: \$3 input,
+\$15 output per 1M tokens)
 
 \hypertarget{brain-mind-section-7}{%
-\subsubsection{Brain $\neq$ Mind (Section 7)}\label{brain-mind-section-7}}
+\subsubsection{Brain ≠ Mind (Section 7)}\label{brain-mind-section-7}}
 
 {[}35{]} Herculano-Houzel, S. (2009). ``The Human Brain in Numbers: A
 Linearly Scaled-up Primate Brain.'' \emph{Frontiers in Human
@@ -2706,21 +2766,21 @@ methodology.
 {[}39{]} Gujral, O., Bafna, M., Alm, E., \& Berger, B. (2025). ``Sparse
 autoencoders uncover biologically interpretable features in protein
 language model representations.'' \emph{PNAS}, 122(34).
-https://doi.org/10.1073/pnas.2506316122
+\url{https://doi.org/10.1073/pnas.2506316122}
 
 {[}40{]} Olah, C., et al.~(2020). ``Zoom In: An Introduction to
 Circuits.'' \emph{Distill}, 5(3).
-https://doi.org/10.23915/distill.00024.001
+\url{https://doi.org/10.23915/distill.00024.001}
 
 {[}41{]} Barceló, P., Monet, M., Pérez, J., \& Subercaseaux, B. (2020).
 ``Model Interpretability through the Lens of Computational Complexity.''
 \emph{NeurIPS 2020}.
-https://proceedings.neurips.cc/paper/2020/hash/b1adda14824f50ef24ff1c05bb66faf3-Abstract.html
+\url{https://proceedings.neurips.cc/paper/2020/hash/b1adda14824f50ef24ff1c05bb66faf3-Abstract.html}
 
 {[}42{]} Templeton, Conerly, Marcus, et al.~(2024). ``Scaling
 Monosemanticity: Extracting Interpretable Features from Claude 3
 Sonnet.'' Anthropic.
-https://transformer-circuits.pub/2024/scaling-monosemanticity/
+\url{https://transformer-circuits.pub/2024/scaling-monosemanticity/}
 
 \hypertarget{interpretability-research-section-10.2.2.1}{%
 \subsubsection{Interpretability Research (Section
@@ -2728,18 +2788,19 @@ https://transformer-circuits.pub/2024/scaling-monosemanticity/
 
 {[}INTERP-4{]} Lu et al.~(2023). ``Understanding Emergent Abilities of
 Language Models from the Loss Perspective.'' arXiv:2310.06825.
-https://arxiv.org/abs/2310.06825
+\url{https://arxiv.org/abs/2310.06825}
 
 {[}INTERP-6{]} Bereska \& Gavves (2024). ``Open Problems in Mechanistic
-Interpretability.'' arXiv:2501.16496. https://arxiv.org/abs/2501.16496
+Interpretability.'' arXiv:2501.16496.
+\url{https://arxiv.org/abs/2501.16496}
 
 {[}INTERP-7{]} MIT News (2024). ``MAIA: Multimodal Automated
 Interpretability Agent.''
-https://news.mit.edu/2024/mit-researchers-advance-automated-interpretability-ai-models-maia-0723
+\url{https://news.mit.edu/2024/mit-researchers-advance-automated-interpretability-ai-models-maia-0723}
 
 {[}INTERP-8{]} Anthropic (2024). ``Introspection: Can AI Systems
 Perceive Their Own Internal States?''
-https://www.anthropic.com/research/introspection
+\url{https://www.anthropic.com/research/introspection}
 
 \hypertarget{memory-and-forgetting-section-5.4}{%
 \subsubsection{Memory and Forgetting (Section
@@ -2747,11 +2808,11 @@ https://www.anthropic.com/research/introspection
 
 {[}FORGET-1{]} Murre \& Dros (2015). ``Replication and Analysis of
 Ebbinghaus' Forgetting Curve.'' PMC4492928.
-https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/}
 
 {[}CONSOL-1{]} Diekelmann \& Born (2010). ``System consolidation of
 memory during sleep.'' Psychological Research. PMC3278619.
-https://pmc.ncbi.nlm.nih.gov/articles/PMC3278619/
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC3278619/}
 
 \hypertarget{llm-memory-augmentation-section-5.5}{%
 \subsubsection{LLM Memory Augmentation (Section
@@ -2759,26 +2820,27 @@ https://pmc.ncbi.nlm.nih.gov/articles/PMC3278619/
 
 {[}MEM-1{]} Zhong, W., Guo, L., Gao, Q., Ye, H., \& Wang, Y. (2023).
 ``MemoryBank: Enhancing Large Language Models with Long-Term Memory.''
-\emph{AAAI 2024}. arXiv:2305.10250. https://arxiv.org/abs/2305.10250
+\emph{AAAI 2024}. arXiv:2305.10250.
+\url{https://arxiv.org/abs/2305.10250}
 
 {[}MEM-2{]} Wang, Y., Gao, Y., Chen, X., et al.~(2024). ``MemoryLLM:
 Towards Self-Updatable Large Language Models.'' \emph{ICML 2024}.
-https://openreview.net/forum?id=p0lKWzdikQ
+\url{https://openreview.net/forum?id=p0lKWzdikQ}
 
 {[}MEM-3{]} Zhang, Y., Hu, J., Dras, M., \& Naseem, U. (2025). ``CogMem:
 A Cognitive Memory Architecture for Sustained Multi-Turn Reasoning in
 Large Language Models.'' arXiv:2512.14118.
-https://arxiv.org/abs/2512.14118
+\url{https://arxiv.org/abs/2512.14118}
 
 {[}MEM-4{]} ACM (2025). ``A Survey on the Memory Mechanism of Large
 Language Model-based Agents.'' \emph{ACM Transactions on Information
-Systems}, 43(6). https://dl.acm.org/doi/10.1145/3748302
+Systems}, 43(6). \url{https://dl.acm.org/doi/10.1145/3748302}
 
 \hypertarget{neuroscience-and-tmi}{%
 \subsubsection{Neuroscience and TMI}\label{neuroscience-and-tmi}}
 
 {[}LIBET-1{]} Wikipedia. ``Neuroscience of free will.''
-https://en.wikipedia.org/wiki/Neuroscience\_of\_free\_will Libet, B.
+\url{https://en.wikipedia.org/wiki/Neuroscience_of_free_will} Libet, B.
 (1983). ``Time of conscious intention to act in relation to onset of
 cerebral activity (readiness-potential).'' \emph{Brain}, 106(3),
 623-642. Key finding: Readiness potential begins \textasciitilde500ms
@@ -2789,30 +2851,31 @@ implementation.
 {[}LIBET-2{]} Schurger, A., Sitt, J. D., \& Dehaene, S. (2012). ``An
 accumulator model for spontaneous neural activity prior to
 self-initiated movement.'' \emph{Proceedings of the National Academy of
-Sciences}, 109(42), E2904-E2913. https://doi.org/10.1073/pnas.1210467109
-Key finding: Readiness potentials may be stochastic fluctuations rather
-than unconscious decisions. Modern reinterpretation; veto power
-mechanism remains empirically valid.
+Sciences}, 109(42), E2904-E2913.
+\url{https://doi.org/10.1073/pnas.1210467109} Key finding: Readiness
+potentials may be stochastic fluctuations rather than unconscious
+decisions. Modern reinterpretation; whether a veto mechanism exists is a
+claim from the literature, not tested by DANEEL.
 
 {[}TMI-DCD-1{]} Cury, A. (2006). \emph{Inteligência Multifocal: Análise
 da Construção dos Pensamentos e da Formação de Pensadores}. Editora
 Cultrix. Técnica DCD (Duvidar, Criticar, Decidir) - Doubt, Criticize,
 Decide. TMI's conscious intervention mechanism for overriding automatic
 thought patterns within the 5-second window before memory anchoring.
-https://www.citador.pt/textos/as-janelas-da-memoria-augusto-cury
+\url{https://www.citador.pt/textos/as-janelas-da-memoria-augusto-cury}
 
 {[}RUSSELL-1{]} Wikipedia. ``Emotion classification: Circumplex model.''
-https://en.wikipedia.org/wiki/Emotion\_classification\#Circumplex\_model
+\url{https://en.wikipedia.org/wiki/Emotion_classification#Circumplex_model}
 Two-dimensional emotion space: valence (pleasure-displeasure) and
 arousal (activation-deactivation). Theoretical basis for SalienceScore's
 valence and arousal dimensions in DANEEL's emotional architecture.
 
 {[}RUSSELL-2{]} Russell, J. A. (1980). ``A circumplex model of affect.''
 \emph{Journal of Personality and Social Psychology}, 39(6), 1161-1178.
-https://doi.org/10.1037/h0077714 Original formulation demonstrating
-emotions exist in continuous 2D space rather than discrete categories.
-Foundation for continuous emotional representation in SalienceScore (see
-Section 3.1.1).
+\url{https://doi.org/10.1037/h0077714} Original formulation
+demonstrating emotions exist in continuous 2D space rather than discrete
+categories. Foundation for continuous emotional representation in
+SalienceScore (see Section 3.1.1).
 
 \hypertarget{unconscious-memory-theory-section-3.4}{%
 \subsubsection{Unconscious Memory Theory (Section
@@ -2820,65 +2883,66 @@ Section 3.1.1).
 
 {[}TMI-UNERASE-1{]} Cury, Augusto. ``Nada é definitivamente apagado.''
 Citador.
-https://www.citador.pt/textos/nada-e-definitivamente-apagado-augusto-cury
+\url{https://www.citador.pt/textos/nada-e-definitivamente-apagado-augusto-cury}
 
 {[}PSYCH-1{]} Freud, Sigmund (1915). ``The Unconscious.''
-https://en.wikipedia.org/wiki/The\_Unconscious\_(Freud)
+\url{https://en.wikipedia.org/wiki/The_Unconscious_(Freud})
 
 {[}PSYCH-2{]} Jung, Carl (1959). ``The Archetypes and the Collective
-Unconscious.'' https://en.wikipedia.org/wiki/Collective\_unconscious
+Unconscious.''
+\url{https://en.wikipedia.org/wiki/Collective_unconscious}
 
 {[}RETRIEVAL-1{]} Tulving, Endel (1972). ``Episodic and semantic
-memory.'' https://en.wikipedia.org/wiki/Endel\_Tulving
+memory.'' \url{https://en.wikipedia.org/wiki/Endel_Tulving}
 
 {[}RETRIEVAL-2{]} Schacter, Daniel (2001). ``The Seven Sins of Memory.''
-https://en.wikipedia.org/wiki/The\_Seven\_Sins\_of\_Memory
+\url{https://en.wikipedia.org/wiki/The_Seven_Sins_of_Memory}
 
 \hypertarget{memory-neuroscience-section-3.3}{%
 \subsubsection{Memory Neuroscience (Section
 3.3)}\label{memory-neuroscience-section-3.3}}
 
 {[}LOCI-1{]} Wikipedia. ``Method of loci.''
-https://en.wikipedia.org/wiki/Method\_of\_loci
+\url{https://en.wikipedia.org/wiki/Method_of_loci}
 
 {[}LOCI-2{]} Wagner et al.~(2021). ``Durable memories and efficient
 neural coding through mnemonic training using the method of loci.''
-PMC7929507. https://pmc.ncbi.nlm.nih.gov/articles/PMC7929507/
+PMC7929507. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC7929507/}
 
 {[}LOCI-3{]} Bartfeld et al.~(2024). ``The method of loci in
 psychological research: A systematic review and meta-analysis.'' British
 Journal of Psychology.
-https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/bjop.12799
+\url{https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/bjop.12799}
 
 {[}LOCI-4{]} Gu et al.~(2022). ``Optimized VR-based Method of Loci
 through increased immersion.'' PMC9540171.
-https://pmc.ncbi.nlm.nih.gov/articles/PMC9540171/
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC9540171/}
 
 {[}PLACE-1{]} Rolls (2024). ``Hippocampal Discoveries: Spatial View
 Cells, Connectivity, and Computations.'' PMC11653063.
-https://pmc.ncbi.nlm.nih.gov/articles/PMC11653063/
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC11653063/}
 
 {[}PLACE-2{]} PMC12159490. ``All active hippocampal pyramidal cells are
-place cells.'' https://pmc.ncbi.nlm.nih.gov/articles/PMC12159490/
+place cells.'' \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12159490/}
 
 {[}PLACE-3{]} Moser et al.~(2015). ``Place Cells, Grid Cells, and
 Memory.'' Cold Spring Harbor Perspectives.
-https://cshperspectives.cshlp.org/content/7/2/a021808.full.pdf
+\url{https://cshperspectives.cshlp.org/content/7/2/a021808.full.pdf}
 
 {[}PLACE-4{]} PMC7754708. ``Targeted Activation of Hippocampal Place
 Cells Drives Memory-Guided Spatial Behavior.''
-https://pmc.ncbi.nlm.nih.gov/articles/PMC7754708/
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC7754708/}
 
 {[}DOOR-1{]} Scientific American. ``Why Walking through a Doorway Makes
 You Forget.''
-https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/
+\url{https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/}
 
 {[}DOOR-2{]} PMC9789331. ``Contextual inference in learning and
-memory.'' https://pmc.ncbi.nlm.nih.gov/articles/PMC9789331/
+memory.'' \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC9789331/}
 
 {[}DOOR-4{]} Pettijohn \& Radvansky (2021). ``Doorways do not always
 cause forgetting: a multimodal investigation.'' BMC Psychology.
-https://link.springer.com/article/10.1186/s40359-021-00536-3
+\url{https://link.springer.com/article/10.1186/s40359-021-00536-3}
 
 \hypertarget{altered-states-neuroscience-section-7.6}{%
 \subsubsection{Altered States Neuroscience (Section
@@ -2886,43 +2950,44 @@ https://link.springer.com/article/10.1186/s40359-021-00536-3
 
 {[}TIME-1{]} Jording et al.~(2023). ``The Feeling of Time Passing Is
 Associated with Recurrent Sustained Activity and Theta Rhythms.'' Brain
-Connectivity. https://www.liebertpub.com/doi/10.1089/brain.2023.0010
+Connectivity.
+\url{https://www.liebertpub.com/doi/10.1089/brain.2023.0010}
 
 {[}TIME-2{]} Stetson et al.~(2007). ``Does Time Really Slow Down during
 a Frightening Event?'' PLoS ONE.
-https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001295
+\url{https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001295}
 
 {[}EGO-1{]} Carhart-Harris et al.~(2016). ``Neural correlates of the LSD
 experience revealed by multimodal neuroimaging.'' PNAS.
-https://www.pnas.org/doi/10.1073/pnas.1518377113
+\url{https://www.pnas.org/doi/10.1073/pnas.1518377113}
 
 {[}EGO-2{]} Sheline et al.~(2009). ``The default mode network and
 self-referential processes in depression.'' PNAS.
-https://www.pnas.org/doi/10.1073/pnas.0812686106
+\url{https://www.pnas.org/doi/10.1073/pnas.0812686106}
 
 {[}EGO-4{]} Coppola et al.~(2022). ``Mindfulness Meditation Increases
 DMN, Salience, and Central Executive Network Connectivity.'' Scientific
-Reports. https://doi.org/10.1038/s41598-022-17325-6
+Reports. \url{https://doi.org/10.1038/s41598-022-17325-6}
 
 {[}DRUG-1a{]} Carhart-Harris \& Friston (2019). ``REBUS and the Anarchic
 Brain.'' Pharmacological Reviews.
-https://pharmrev.aspetjournals.org/content/71/3/316
+\url{https://pharmrev.aspetjournals.org/content/71/3/316}
 
 {[}DRUG-1b{]} Carhart-Harris et al.~(2014). ``The entropic brain: a
 theory of conscious states.'' Frontiers in Human Neuroscience.
-https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2014.00020/full
+\url{https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2014.00020/full}
 
 {[}STATE-1{]} Weber \& Hornung (2021). ``The Neuroscience of the Flow
 State.'' Frontiers in Psychology.
-https://doi.org/10.3389/fpsyg.2021.645498
+\url{https://doi.org/10.3389/fpsyg.2021.645498}
 
 {[}STATE-2{]} Gallego-Molina et al.~(2025). ``Attention and meditative
 development.'' NeuroImage.
-https://doi.org/10.1016/j.neuroimage.2025.121602
+\url{https://doi.org/10.1016/j.neuroimage.2025.121602}
 
 {[}STATE-3{]} Martial et al.~(2025). ``A neuroscientific model of
 near-death experiences (NEPTUNE).'' Nature Reviews Neurology.
-https://doi.org/10.1038/s41582-025-01072-z
+\url{https://doi.org/10.1038/s41582-025-01072-z}
 
 \hypertarget{criticality-and-self-organization-section-4.3.1-10.2.3}{%
 \subsubsection{Criticality and Self-Organization (Section 4.3.1,
@@ -2930,55 +2995,56 @@ https://doi.org/10.1038/s41582-025-01072-z
 
 {[}45{]} Beggs, J. M., \& Plenz, D. (2003). ``Neuronal avalanches in
 neocortical circuits.'' \emph{The Journal of Neuroscience}, 23(35),
-11167-11177. https://www.jneurosci.org/content/23/35/11167 Foundational
-work demonstrating power-law distributions in cortical networks.
-Established branching ratio $\sigma$ $\approx$ 1.0 as the hallmark of criticality in
-biological neural networks.
+11167-11177. \url{https://www.jneurosci.org/content/23/35/11167}
+Foundational work demonstrating power-law distributions in cortical
+networks. Established branching ratio σ ≈ 1.0 as the hallmark of
+criticality in biological neural networks.
 
 {[}46{]} Scholarpedia. ``Neuronal avalanche.''
-http://www.scholarpedia.org/article/Neuronal\_avalanche Comprehensive
-review of neuronal avalanche phenomena, avalanche size distributions,
-and criticality signatures in neural systems.
+\url{http://www.scholarpedia.org/article/Neuronal_avalanche}
+Comprehensive review of neuronal avalanche phenomena, avalanche size
+distributions, and criticality signatures in neural systems.
 
 {[}47{]} Peng, C. K., et al.~(2012). ``Detrended fluctuation analysis.''
 \emph{Frontiers in Physiology}, 3:450.
-https://www.frontiersin.org/articles/10.3389/fphys.2012.00450/full DFA
-methodology for detecting long-range correlations in physiological time
-series. DFA exponent $\alpha$ $\approx$ 1.0 indicates pink noise (1/f) characteristic
-of critical systems.
+\url{https://www.frontiersin.org/articles/10.3389/fphys.2012.00450/full}
+DFA methodology for detecting long-range correlations in physiological
+time series. DFA exponent α ≈ 1.0 indicates pink noise (1/f)
+characteristic of critical systems.
 
 {[}48{]} Fontenele, A. J., et al.~(2021). ``Avalanches and edge-of-chaos
 are distinct phenomena.'' \emph{Nature Communications}, 12, 4211.
-https://www.nature.com/articles/s41467-021-24260-z Critical distinction:
-avalanche criticality (neuronal cascades) and edge-of-chaos criticality
-(computational dynamics) are separate phenomena that do not necessarily
-co-occur.
+\url{https://www.nature.com/articles/s41467-021-24260-z} Critical
+distinction: avalanche criticality (neuronal cascades) and edge-of-chaos
+criticality (computational dynamics) are separate phenomena that do not
+necessarily co-occur.
 
 {[}49{]} Gollo, L. L. (2018). ``Critical synchronization and 1/f
 activity in inhibitory/excitatory networks.'' \emph{Scientific Reports},
-8, 1074. https://www.nature.com/articles/s41598-018-37920-w Power
-spectrum analysis showing $\beta$ $\approx$ 1-2 (pink noise) at criticality.
+8, 1074. \url{https://www.nature.com/articles/s41598-018-37920-w} Power
+spectrum analysis showing β ≈ 1-2 (pink noise) at criticality.
 Demonstrates relationship between synchronization and scale-free
 dynamics.
 
 {[}50{]} Legenstein, R., \& Maass, W. (2007). ``Edge of chaos and
 prediction of computational performance for neural circuit models.''
 \emph{Neural Networks}, 20(3), 323-334.
-https://pubmed.ncbi.nlm.nih.gov/17517489/ Reservoir computing achieves
-best performance near critical point. Computational complexity maximized
-at phase transition between order and chaos.
+\url{https://pubmed.ncbi.nlm.nih.gov/17517489/} Reservoir computing
+achieves best performance near critical point. Computational complexity
+maximized at phase transition between order and chaos.
 
 {[}51{]} Wilting, J., \& Priesemann, V. (2018). ``Between perfectly
 critical and fully irregular: A reverberating model captures and
 predicts cortical spike propagation.'' \emph{Cerebral Cortex}, 29(6),
-2759-2770. https://pmc.ncbi.nlm.nih.gov/articles/PMC6871218/ Cortical
-spike propagation analysis using branching ratio and related criticality
-metrics ($\kappa$ index). Empirical measurements of cortical criticality.
+2759-2770. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC6871218/}
+Cortical spike propagation analysis using branching ratio and related
+criticality metrics (κ index). Empirical measurements of cortical
+criticality.
 
 {[}52{]} Hesse, J., \& Gross, T. (2014). ``Self-organized criticality as
 a fundamental property of neural systems.'' \emph{Frontiers in Systems
 Neuroscience}, 8, 166.
-https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2021.611183/full
+\url{https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2021.611183/full}
 Review of self-organization mechanisms leading to criticality in neural
 networks, including activity-dependent rewiring and homeostatic
 plasticity.
@@ -2987,22 +3053,22 @@ plasticity.
 \subsubsection{Implementation}\label{implementation}}
 
 {[}43{]} DANEEL Reference Implementation. 559 tests, resilience module,
-Phase 1 validated. https://github.com/mollendorff-ai/daneel
+Phase 1 validated. \url{https://github.com/mollendorff-ai/daneel}
 
-{[}44{]} ADR-036: Phase 1 Stability Validation - Empirically Proved.
-https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md
+{[}44{]} ADR-036: Phase 1 Stability Run.
+\url{https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md}
 
 {[}45{]} ADR-035: VolitionActor - Free-Won't Implementation.
-https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-035-volition-actor-free-wont.md
+\url{https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-035-volition-actor-free-wont.md}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \textbf{Author:} Louis C. Tavares (Möllendorff Rex) \textbf{Location:}
 Montreal, Quebec, Canada \textbf{ORCID:}
-https://orcid.org/0009-0005-7598-8257 \textbf{LinkedIn:}
-https://www.linkedin.com/in/lctavares \textbf{GitHub:}
-https://github.com/mollendorff-ai \textbar{}
-https://github.com/lctavares
+\url{https://orcid.org/0009-0005-7598-8257} \textbf{LinkedIn:}
+\url{https://www.linkedin.com/in/lctavares} \textbf{GitHub:}
+\url{https://github.com/mollendorff-ai} \textbar{}
+\url{https://github.com/lctavares}
 
 \textbf{Date:} December 17, 2025
 

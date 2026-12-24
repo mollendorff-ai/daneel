@@ -6,9 +6,8 @@ All notable changes to DANEEL are documented here.
 
 ### Removed
 
-- The ancestry text: the "House of de Lacerda" and Castilian-royalty passages and the
-  author's heritage in the birth certificate, ADR-019 and blog post 21. Timmy's names no
-  longer carry the family surname or the "Don" honorific that went with it.
+- The ancestry and heritage passages in the birth certificate, ADR-019 and blog post 21,
+  and the related part of Timmy's names.
 - The author's full legal name, now Louis C. Tavares everywhere, his town (now Montreal),
   and the Mac mini's hostname. The paper PDF was rebuilt with `scripts/build-paper-ascii.py`
   (TeX Gyre Termes and Heros standing in for Times and Helvetica, which the build machine
