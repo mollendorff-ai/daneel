@@ -18,7 +18,7 @@ One 26-hour run without a crash. Stability only.
 
 ```
 Start:           Dec 19, 2025 ~10 PM EST
-End:             Dec 21, 2025 (ongoing, 26+ hours validated)
+End:             Dec 21, 2025 (ongoing, 26+ hours at time of writing)
 Environment:     Mac mini
 Infrastructure:  Docker Compose (Redis Stack + Qdrant)
 Mode:            Closed loop (no external stimuli)
@@ -90,7 +90,7 @@ These require Phase 2: External Stimuli Injection.
 | Parallel processing | Yes | Yes | Close |
 | Competitive attention | Yes | Yes | Close |
 | Memory consolidation | Yes | Simulated | Medium |
-| Stability | Yes | **Yes (proved)** | None |
+| Stability | Yes | **Yes (one run)** | None |
 | Learning/plasticity | Yes | No | Large |
 | Fractal dynamics | Yes | No (clockwork) | Large |
 | External interaction | Yes | No (closed) | Phase 2 |
