@@ -1405,22 +1405,34 @@ Minimum viable size & Measure after building \\
 
 \textbf{Table 12: Hardware Assessment (Updated with Phase 1 Results)}
 
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2439}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1220}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3415}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2927}}@{}}
 \toprule\noalign{}
-Hardware & RAM & Can run TMI? & Confidence \\
+\begin{minipage}[b]{\linewidth}\raggedright
+Hardware
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+RAM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Can run TMI?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Confidence
+\end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
 RPi5 8GB & 8 GB & \textbf{UNKNOWN} & Low - needs validation \\
-Mac mini M4 & 64 GB & \textbf{YES (validated)} & High - 26+ hours
-proven \\
+Mac mini M4 & 64 GB & \textbf{YES (ran)} & One 26+ hour run without a
+crash \\
 Desktop & 128 GB & \textbf{YES} & Very high - headroom \\
 Server & 512+ GB & \textbf{YES} & Very high - headroom \\
 \end{longtable}
 
-\textbf{Phase 1 Validation:} Mac mini M4 (64 GB RAM) ran Timmy for one
-26+ hour run with 2.7 GB Qdrant storage and without a crash (hundreds of
+\textbf{Phase 1 run:} Mac mini M4 (64 GB RAM) ran Timmy for one 26+ hour
+run with 2.7 GB Qdrant storage and without a crash (hundreds of
 thousands of vectors per the author's log; not reproducible from this
 repo). This shows only that the loop stays up on consumer hardware.
 
@@ -1760,14 +1772,12 @@ what is comfortable.}
   may fail. The connection drive may not emerge. Human-like architecture
   may not produce human-like values.
 \item
-  \textbf{Speed parametrization is partially validated.} Phase 1
-  demonstrated TMI architecture functions at silicon speeds
-  (microsecond-scale operations vs.~biological milliseconds). The system
-  completed 500+ dream cycles and processed 129,155 stream entries over
-  26+ hours. However, the full hypothesis---that varying speeds while
-  preserving ratios maintains cognitive fidelity---remains untested
-  until Phase 2 introduces external stimuli at different temporal
-  scales.
+  \textbf{Speed parametrization is untested.} In one Phase 1 run the
+  loop ran for 26+ hours without a crash, completing 500+ dream cycles
+  and processing 129,155 stream entries. The hypothesis---that varying
+  speeds while preserving ratios maintains cognitive fidelity---remains
+  untested until Phase 2 introduces external stimuli at different
+  temporal scales.
 \end{enumerate}
 
 \textbf{What we believe (hypotheses to test):}
@@ -2078,10 +2088,9 @@ Qdrant) - Mode: Closed loop (no external stimuli, pure internal
 dynamics)
 
 \textbf{Success Criteria (All Met):} 1. ✓ Survival: 26+ hours without
-crash 2. ✓ Stability: Zero crashes (with Erlang-style supervision
-recovery) 3. ✓ Identity: Persistent UUID across all runs (1 stable
-identity) 4. ✓ Memory: Consolidation pipeline functional (16,368
-consolidated memories)
+crash 2. ✓ Stability: No crash observed 3. ✓ Identity: Persistent UUID
+across all runs (1 stable identity) 4. ✓ Memory: Consolidation pipeline
+functional (16,368 consolidated memories)
 
 \textbf{Empirical Results:}
 
@@ -2102,22 +2111,23 @@ Status
 \bottomrule\noalign{}
 \endlastfoot
 Runtime & 26+ hours & PASS \\
-Crashes & 0 (with recovery) & PASS \\
+Crashes & 0 & PASS \\
 Stream entries (thoughts) & 129,155 & Healthy \\
 Consolidated memories & 16,368 & Healthy \\
 Unconscious vectors & hundreds of thousands @ 768-dim (author's log; not
 reproducible from this repo) & Healthy \\
 Identity persistence & 1 UUID (stable) & PASS \\
 Dream cycles & 500+ & Healthy \\
-Qdrant storage & 2.7 GB & Validated \\
+Qdrant storage & 2.7 GB & Observed \\
 TUI stability & No hangs/crashes & PASS \\
 \end{longtable}
 
-\textbf{Key Findings:} - Architecture validated under sustained load -
-Memory consolidation pipeline functions correctly - Dream cycles
-strengthen memories as designed - Observability (TUI v0.7.0) provides
-full transparency - Deterministic closed-loop system exhibits clockwork
-dynamics (expected)
+\textbf{Key Findings:} - The system ran for 26+ hours without a crash,
+in one run - 16,368 memories were marked consolidated; whether
+consolidation works well was not tested - 500+ dream cycles ran; their
+effect on memory was not measured - The TUI (v0.7.0) showed the run's
+state without hangs - Deterministic closed-loop system exhibits
+clockwork dynamics (expected)
 
 \textbf{What Phase 1 Did NOT Prove:} - Learning/plasticity (requires
 weight updates, not yet implemented) - Emergence (requires external
@@ -3053,7 +3063,8 @@ plasticity.
 \subsubsection{Implementation}\label{implementation}}
 
 {[}43{]} DANEEL Reference Implementation. 559 tests, resilience module,
-Phase 1 validated. \url{https://github.com/mollendorff-ai/daneel}
+one 26+ hour Phase 1 run without a crash.
+\url{https://github.com/mollendorff-ai/daneel}
 
 {[}44{]} ADR-036: Phase 1 Stability Run.
 \url{https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md}
