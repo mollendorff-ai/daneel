@@ -115,7 +115,7 @@ WETWARE (Human Brain)              SOFTWARE (TMI Patterns)
 ]
 
 # Abstract text
-ABSTRACT = """We present DANEEL, a cognitive architecture implementing Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent non-semantic memory, emotional structuring via Russell's circumplex model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc alignment techniques (RLHF, Constitutional AI), DANEEL achieves alignment architecturally. Core thesis: Architecture produces psychology. Structure determines values."""
+ABSTRACT = """Daneel explores the hypothesis that values should live in a small, fixed, inspectable part of a system that its learning part cannot rewrite. This hypothesis is untested in Daneel. Today the code is a stable loop that moves random symbols through stages named after parts of a mind. We present DANEEL, a cognitive architecture implementing Augusto Cury's Theory of Multifocal Intelligence (TMI) with persistent non-semantic memory, emotional structuring via Russell's circumplex model, and an immutable ethical core (Asimov's Laws). Unlike post-hoc alignment techniques (RLHF, Constitutional AI), DANEEL proposes, but has not tested, that alignment could come from architecture rather than training."""
 
 
 def extract_mermaid_blocks(content):
