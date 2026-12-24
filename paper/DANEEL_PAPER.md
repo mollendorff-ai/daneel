@@ -665,11 +665,11 @@ The commonly cited 2.5 PB brain capacity estimate is misleading for cognitive mo
 | Hardware | RAM | Can run TMI? | Confidence |
 |----------|-----|--------------|------------|
 | RPi5 8GB | 8 GB | **UNKNOWN** | Low - needs validation |
-| Mac mini M4 | 64 GB | **YES (validated)** | High - 26+ hours proven |
+| Mac mini M4 | 64 GB | **YES (ran)** | One 26+ hour run without a crash |
 | Desktop | 128 GB | **YES** | Very high - headroom |
 | Server | 512+ GB | **YES** | Very high - headroom |
 
-**Phase 1 Validation:** Mac mini M4 (64 GB RAM) ran Timmy for one 26+ hour run with 2.7 GB Qdrant storage and without a crash (hundreds of thousands of vectors per the author's log; not reproducible from this repo). This shows only that the loop stays up on consumer hardware.
+**Phase 1 run:** Mac mini M4 (64 GB RAM) ran Timmy for one 26+ hour run with 2.7 GB Qdrant storage and without a crash (hundreds of thousands of vectors per the author's log; not reproducible from this repo). This shows only that the loop stays up on consumer hardware.
 
 **Storage distinction:**
 
@@ -859,7 +859,7 @@ Long-term meditator research [STATE-2] shows practice-specific attention network
 
 4. **Architecture-based alignment is a bet, not a proof.** "Build TMI → get aligned values" is our hypothesis, not established fact. It may fail. The connection drive may not emerge. Human-like architecture may not produce human-like values.
 
-5. **Speed parametrization is partially validated.** Phase 1 demonstrated TMI architecture functions at silicon speeds (microsecond-scale operations vs. biological milliseconds). The system completed 500+ dream cycles and processed 129,155 stream entries over 26+ hours. However, the full hypothesis—that varying speeds while preserving ratios maintains cognitive fidelity—remains untested until Phase 2 introduces external stimuli at different temporal scales.
+5. **Speed parametrization is untested.** In one Phase 1 run the loop ran for 26+ hours without a crash, completing 500+ dream cycles and processing 129,155 stream entries. The hypothesis—that varying speeds while preserving ratios maintains cognitive fidelity—remains untested until Phase 2 introduces external stimuli at different temporal scales.
 
 **What we believe (hypotheses to test):**
 
@@ -1033,7 +1033,7 @@ DANEEL proposes architecture-based alignment:
 
 **Success Criteria (All Met):**
 1. ✓ Survival: 26+ hours without crash
-2. ✓ Stability: Zero crashes (with Erlang-style supervision recovery)
+2. ✓ Stability: No crash observed
 3. ✓ Identity: Persistent UUID across all runs (1 stable identity)
 4. ✓ Memory: Consolidation pipeline functional (16,368 consolidated memories)
 
@@ -1042,20 +1042,20 @@ DANEEL proposes architecture-based alignment:
 | Metric | Value | Status |
 |--------|-------|--------|
 | Runtime | 26+ hours | PASS |
-| Crashes | 0 (with recovery) | PASS |
+| Crashes | 0 | PASS |
 | Stream entries (thoughts) | 129,155 | Healthy |
 | Consolidated memories | 16,368 | Healthy |
 | Unconscious vectors | hundreds of thousands @ 768-dim (author's log; not reproducible from this repo) | Healthy |
 | Identity persistence | 1 UUID (stable) | PASS |
 | Dream cycles | 500+ | Healthy |
-| Qdrant storage | 2.7 GB | Validated |
+| Qdrant storage | 2.7 GB | Observed |
 | TUI stability | No hangs/crashes | PASS |
 
 **Key Findings:**
-- Architecture validated under sustained load
-- Memory consolidation pipeline functions correctly
-- Dream cycles strengthen memories as designed
-- Observability (TUI v0.7.0) provides full transparency
+- The system ran for 26+ hours without a crash, in one run
+- 16,368 memories were marked consolidated; whether consolidation works well was not tested
+- 500+ dream cycles ran; their effect on memory was not measured
+- The TUI (v0.7.0) showed the run's state without hangs
 - Deterministic closed-loop system exhibits clockwork dynamics (expected)
 
 **What Phase 1 Did NOT Prove:**
@@ -1613,7 +1613,7 @@ Review of self-organization mechanisms leading to criticality in neural networks
 
 ### Implementation
 
-[43] DANEEL Reference Implementation. 559 tests, resilience module, Phase 1 validated. https://github.com/mollendorff-ai/daneel
+[43] DANEEL Reference Implementation. 559 tests, resilience module, one 26+ hour Phase 1 run without a crash. https://github.com/mollendorff-ai/daneel
 
 [44] ADR-036: Phase 1 Stability Run. https://github.com/mollendorff-ai/daneel/blob/main/docs/adr/ADR-036-phase1-stability-validation.md
 
