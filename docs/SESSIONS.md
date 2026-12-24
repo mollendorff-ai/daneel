@@ -23,7 +23,7 @@ Store one handoff, replacing the previous one. Do not pile up old handoffs: they
 
 ## Branch and pull request only
 
-All work goes through a branch and a pull request. Never push to main. No merge without LC's yes. Don't change repo settings or the repo description.
+All work goes through a branch and a pull request. Never push to main. Crew pull requests merge when their checks are green (`AGENTS.md` rule 3). Don't change repo settings or the repo description.
 
 ## Starting a session
 
