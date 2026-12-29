@@ -16,7 +16,7 @@ OUTPUT_DIR = 'paper/arxiv'
 ARXIV_DIR = f'{OUTPUT_DIR}/arxiv-submission'
 
 # Paper metadata
-TITLE = 'DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence'
+TITLE = 'DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested'
 AUTHOR = 'Louis C. Tavares'
 DATE = 'December 2025'
 

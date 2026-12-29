@@ -14,7 +14,7 @@ OUTPUT_DIR = 'paper/arxiv'
 TEMPLATE = f'{OUTPUT_DIR}/template.tex'
 
 # Paper metadata
-TITLE = 'DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence'
+TITLE = 'DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested'
 AUTHOR = 'Louis C. Tavares'
 DATE = 'December 2025'
 

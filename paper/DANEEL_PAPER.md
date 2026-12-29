@@ -1,4 +1,4 @@
-# DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence
+# DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested
 
 **Louis C. Tavares**^1 (Möllendorff Rex)
 

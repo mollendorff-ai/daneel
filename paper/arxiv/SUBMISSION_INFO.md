@@ -1,7 +1,7 @@
 # arXiv Submission Information
 
 ## Title
-DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence
+DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested
 
 ## Authors
 1. **Louis C. Tavares**
