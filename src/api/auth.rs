@@ -12,7 +12,7 @@ use axum::{
     response::Response,
 };
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 use std::env;
 
@@ -299,5 +299,14 @@ mod tests {
         let req = req.map(|()| axum::body::Body::empty());
 
         assert_eq!(extract_bearer_token(&req), Some(""));
+    }
+
+    /// RFC 4231, test case 2: tokens must not change with the HMAC crates.
+    #[test]
+    fn test_token_matches_rfc_4231() {
+        assert_eq!(
+            generate_token("what do ya want for nothing?", b"Jefe"),
+            "what do ya want for nothing?:W9zBRr9gdU5qBCQmCJV1x1oAPwidJzmDnexYuWTsOEM="
+        );
     }
 }
