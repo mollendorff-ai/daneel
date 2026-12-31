@@ -61,7 +61,7 @@ pub struct AttentionState {
 
 ```rust
 pub struct AttentionConfig {
-    pub min_focus_duration: Duration,  // Prevents thrashing (100ms default)
+    pub min_focus_duration: SignedDuration,  // Prevents thrashing (100ms default)
     pub forget_threshold: f32,         // Below this = ignored (0.1 default)
     pub connection_boost: f32,         // Alignment weight (1.5 default)
 }
@@ -366,11 +366,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Custom Configuration
 
 ```rust
-use chrono::Duration;
+use jiff::SignedDuration;
 
 // Configure attention behavior
 let config = AttentionConfig {
-    min_focus_duration: Duration::milliseconds(500), // Longer focus periods
+    min_focus_duration: SignedDuration::from_millis(500), // Longer focus periods
     forget_threshold: 0.3,                           // Ignore low-salience windows
     connection_boost: 2.0,                           // Strong alignment boost
 };
@@ -514,7 +514,7 @@ let response = state.cycle();
 ```rust
 // Pattern: Prevent thrashing with min_focus_duration
 let config = AttentionConfig {
-    min_focus_duration: Duration::milliseconds(100),
+    min_focus_duration: SignedDuration::from_millis(100),
     ..Default::default()
 };
 
@@ -525,7 +525,7 @@ state.focus_on_window(window1);
 assert!(!state.can_shift_focus());
 
 // Update duration
-state.focus.update_duration(Duration::milliseconds(100));
+state.focus.update_duration(SignedDuration::from_millis(100));
 
 // Now can shift
 assert!(state.can_shift_focus());

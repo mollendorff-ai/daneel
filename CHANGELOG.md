@@ -4,6 +4,12 @@ All notable changes to DANEEL are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced `chrono`, which is unmaintained (RUSTSEC-2026-0543), with `jiff`. Saved durations
+  keep their `[seconds, nanoseconds]` form, so identities and checkpoints written before still
+  load. New timestamp strings in Redis and API responses end in `Z` where some ended in `+00:00`.
+
 ### Removed
 
 - The ancestry and heritage passages in the birth certificate, ADR-019 and blog post 21,
