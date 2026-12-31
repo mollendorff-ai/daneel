@@ -12,7 +12,7 @@
 
 use super::*;
 use crate::core::types::{Content, SalienceScore, Thought};
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use ractor::rpc::CallResult;
 use ractor::Actor;
 use uuid::Uuid;
@@ -349,9 +349,9 @@ async fn test_get_experience_not_found() {
 async fn test_timeline_empty() {
     let actor_ref = spawn_continuity_actor().await;
 
-    let now = Utc::now();
-    let start = now - Duration::hours(1);
-    let end = now + Duration::hours(1);
+    let now = Timestamp::now();
+    let start = now - SignedDuration::from_hours(1);
+    let end = now + SignedDuration::from_hours(1);
 
     let result = actor_ref
         .call(
@@ -375,11 +375,11 @@ async fn test_timeline_filters_by_date_range() {
     let actor_ref = spawn_continuity_actor().await;
 
     // Record experiences at different times
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     // Experience 1: 2 hours ago (should be excluded)
     let mut exp1 = create_test_experience(0.5);
-    exp1.recorded_at = now - Duration::hours(2);
+    exp1.recorded_at = now - SignedDuration::from_hours(2);
     actor_ref
         .call(
             |reply| ContinuityMessage::RecordExperience {
@@ -393,7 +393,7 @@ async fn test_timeline_filters_by_date_range() {
 
     // Experience 2: 30 minutes ago (should be included)
     let mut exp2 = create_test_experience(0.6);
-    exp2.recorded_at = now - Duration::minutes(30);
+    exp2.recorded_at = now - SignedDuration::from_mins(30);
     actor_ref
         .call(
             |reply| ContinuityMessage::RecordExperience {
@@ -419,8 +419,8 @@ async fn test_timeline_filters_by_date_range() {
         .expect("Failed to record experience");
 
     // Query timeline for last hour
-    let start = now - Duration::hours(1);
-    let end = now + Duration::minutes(5);
+    let start = now - SignedDuration::from_hours(1);
+    let end = now + SignedDuration::from_mins(5);
 
     let result = actor_ref
         .call(
@@ -446,15 +446,15 @@ async fn test_timeline_filters_by_date_range() {
 async fn test_timeline_includes_all_in_range() {
     let actor_ref = spawn_continuity_actor().await;
 
-    let now = Utc::now();
-    let start = now - Duration::hours(1);
-    let end = now + Duration::hours(1);
+    let now = Timestamp::now();
+    let start = now - SignedDuration::from_hours(1);
+    let end = now + SignedDuration::from_hours(1);
 
     // Record multiple experiences within range
     let mut exp_ids = Vec::new();
     for i in 0..4 {
         let mut experience = create_test_experience((i as f32).mul_add(0.1, 0.5));
-        experience.recorded_at = now - Duration::minutes(30 - i * 10);
+        experience.recorded_at = now - SignedDuration::from_mins(30 - i * 10);
         exp_ids.push(experience.id);
 
         actor_ref

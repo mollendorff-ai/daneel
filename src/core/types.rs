@@ -14,7 +14,7 @@
 
 #![allow(dead_code)] // Public API types - used by consumers
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -410,7 +410,7 @@ pub struct Thought {
     pub salience: SalienceScore,
 
     /// When this thought was created
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 
     /// Parent thought (what led to this thought)
     pub parent_id: Option<ThoughtId>,
@@ -427,7 +427,7 @@ impl Thought {
             id: ThoughtId::new(),
             content,
             salience,
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             parent_id: None,
             source_stream: None,
         }
@@ -464,7 +464,7 @@ pub struct Window {
     pub salience: SalienceScore,
 
     /// When this window was opened
-    pub opened_at: DateTime<Utc>,
+    pub opened_at: Timestamp,
 
     /// Whether this window is currently active (open)
     pub is_open: bool,
@@ -479,7 +479,7 @@ impl Window {
             label: None,
             contents: Vec::new(),
             salience: SalienceScore::neutral(),
-            opened_at: Utc::now(),
+            opened_at: Timestamp::now(),
             is_open: true,
         }
     }

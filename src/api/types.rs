@@ -1,6 +1,6 @@
 //! Request/Response types for injection API
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 /// POST /inject request body
@@ -31,7 +31,7 @@ pub struct InjectResponse {
 #[derive(Debug, Clone, Serialize)]
 pub struct InjectionRecord {
     pub id: String,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub label: String,
     pub key_id: String,
     pub entropy_pre: f32,
@@ -63,7 +63,7 @@ pub struct AuthenticatedKey {
 /// GET /`extended_metrics` response - TUI-equivalent data for web observatory
 #[derive(Debug, Clone, Serialize)]
 pub struct ExtendedMetricsResponse {
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub stream_competition: StreamCompetitionMetrics,
     pub entropy: EntropyMetrics,
     pub fractality: FractalityMetrics,

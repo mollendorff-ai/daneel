@@ -29,7 +29,7 @@
 #![allow(dead_code)] // Public API types - used by consumers
 
 use crate::core::types::Thought;
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use ractor::RpcReplyPort;
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -125,7 +125,7 @@ pub struct Identity {
     pub name: String,
 
     /// When this identity was created (birth)
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 
     /// Total number of experiences recorded
     pub experience_count: u64,
@@ -134,7 +134,8 @@ pub struct Identity {
     pub milestone_count: u64,
 
     /// Time since creation
-    pub uptime: Duration,
+    #[serde(with = "crate::stored_duration")]
+    pub uptime: SignedDuration,
 }
 
 impl Identity {
@@ -143,16 +144,16 @@ impl Identity {
     pub fn new() -> Self {
         Self {
             name: "DANEEL".to_string(),
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             experience_count: 0,
             milestone_count: 0,
-            uptime: Duration::zero(),
+            uptime: SignedDuration::ZERO,
         }
     }
 
     /// Update uptime based on current time
     pub fn update_uptime(&mut self) {
-        self.uptime = Utc::now().signed_duration_since(self.created_at);
+        self.uptime = Timestamp::now().duration_since(self.created_at);
     }
 }
 
@@ -180,7 +181,7 @@ pub struct Experience {
     pub significance: f32,
 
     /// When this experience was recorded
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
 
     /// Categorical tags for retrieval
     pub tags: Vec<String>,
@@ -194,7 +195,7 @@ impl Experience {
             id: ExperienceId::new(),
             thought,
             significance: significance.clamp(0.0, 1.0),
-            recorded_at: Utc::now(),
+            recorded_at: Timestamp::now(),
             tags,
         }
     }
@@ -227,7 +228,7 @@ pub struct Milestone {
     pub description: String,
 
     /// When this milestone occurred
-    pub occurred_at: DateTime<Utc>,
+    pub occurred_at: Timestamp,
 
     /// Related experiences that led to this milestone
     pub related_experiences: Vec<ExperienceId>,
@@ -245,7 +246,7 @@ impl Milestone {
             id: MilestoneId::new(),
             name: name.into(),
             description: description.into(),
-            occurred_at: Utc::now(),
+            occurred_at: Timestamp::now(),
             related_experiences,
         }
     }
@@ -288,8 +289,8 @@ pub enum ContinuityMessage {
 
     /// Get experiences within a time range
     GetTimeline {
-        start: DateTime<Utc>,
-        end: DateTime<Utc>,
+        start: Timestamp,
+        end: Timestamp,
         reply: RpcReplyPort<ContinuityResponse>,
     },
 
@@ -429,7 +430,7 @@ mod tests {
         assert_eq!(identity.name, "DANEEL");
         assert_eq!(identity.experience_count, 0);
         assert_eq!(identity.milestone_count, 0);
-        assert_eq!(identity.uptime, Duration::zero());
+        assert_eq!(identity.uptime, SignedDuration::ZERO);
     }
 
     #[test]

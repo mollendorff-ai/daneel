@@ -118,34 +118,34 @@ pub enum SupervisorEvent {
     /// Actor was started
     ActorStarted {
         actor_id: String,
-        timestamp: chrono::DateTime<chrono::Utc>,
+        timestamp: jiff::Timestamp,
     },
 
     /// Actor crashed
     ActorCrashed {
         actor_id: String,
         reason: String,
-        timestamp: chrono::DateTime<chrono::Utc>,
+        timestamp: jiff::Timestamp,
     },
 
     /// Actor was restarted
     ActorRestarted {
         actor_id: String,
         restart_count: u32,
-        timestamp: chrono::DateTime<chrono::Utc>,
+        timestamp: jiff::Timestamp,
     },
 
     /// Restart limit exceeded, escalating
     RestartLimitExceeded {
         actor_id: String,
         restart_count: u32,
-        timestamp: chrono::DateTime<chrono::Utc>,
+        timestamp: jiff::Timestamp,
     },
 
     /// Full system restart triggered
     FullRestartTriggered {
         reason: String,
-        timestamp: chrono::DateTime<chrono::Utc>,
+        timestamp: jiff::Timestamp,
     },
 }
 
@@ -248,7 +248,7 @@ impl Supervisor {
 
         self.events.push(SupervisorEvent::ActorStarted {
             actor_id: actor_id.to_string(),
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
         });
     }
 
@@ -272,7 +272,7 @@ impl Supervisor {
         self.events.push(SupervisorEvent::ActorCrashed {
             actor_id: actor_id.to_string(),
             reason: reason.to_string(),
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
         });
 
         // Record restart and check limit
@@ -284,7 +284,7 @@ impl Supervisor {
             self.events.push(SupervisorEvent::RestartLimitExceeded {
                 actor_id: actor_id.to_string(),
                 restart_count,
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             });
             return Ok(false);
         }
@@ -312,7 +312,7 @@ impl Supervisor {
         self.events.push(SupervisorEvent::ActorRestarted {
             actor_id: actor_id.to_string(),
             restart_count,
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
         });
 
         Ok(())
@@ -347,7 +347,7 @@ impl Supervisor {
 
         self.events.push(SupervisorEvent::FullRestartTriggered {
             reason: reason.to_string(),
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
         });
     }
 
