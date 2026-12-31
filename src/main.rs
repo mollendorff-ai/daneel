@@ -140,7 +140,8 @@ fn run_maintenance(args: &Args) {
         let qdrant_url = env::var("QDRANT_URL").unwrap_or_else(|_| "http://localhost:6334".into());
         match qdrant_client::Qdrant::from_url(&qdrant_url).build() {
             Ok(qdrant) => {
-                let cutoff = (chrono::Utc::now() - chrono::Duration::days(30)).to_rfc3339();
+                let cutoff = (jiff::Timestamp::now() - jiff::SignedDuration::from_hours(30 * 24))
+                    .to_string();
 
                 let cleanup_targets = [
                     (daneel::memory_db::collections::MEMORIES, "encoded_at"),
@@ -673,7 +674,8 @@ async fn run_cognitive_loop_headless(allow_zero_vectors: bool) {
                                                                 .hset(
                                                                     "daneel:metrics",
                                                                     "silhouette_updated_at",
-                                                                    chrono::Utc::now().to_rfc3339(),
+                                                                    jiff::Timestamp::now()
+                                                                        .to_string(),
                                                                 )
                                                                 .await;
                                                         }

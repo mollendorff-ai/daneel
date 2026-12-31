@@ -16,7 +16,7 @@ pub use unconscious::{
     IDENTITY_RECORD_ID,
 };
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -92,7 +92,7 @@ pub struct Association {
     pub association_type: AssociationType,
 
     /// Last time both memories were active together
-    pub last_coactivated: DateTime<Utc>,
+    pub last_coactivated: Timestamp,
 
     /// Number of co-activations
     pub coactivation_count: u32,
@@ -111,8 +111,8 @@ impl Association {
     /// - Long-term (>= 10 co-activations): Power-law decay (slow forgetting)
     #[must_use]
     #[allow(clippy::cast_precision_loss)]
-    pub fn calculate_decay(&self, now: DateTime<Utc>) -> f32 {
-        let age_hours = (now - self.last_coactivated).num_minutes() as f32 / 60.0;
+    pub fn calculate_decay(&self, now: Timestamp) -> f32 {
+        let age_hours = now.duration_since(self.last_coactivated).as_mins() as f32 / 60.0;
 
         // Prevent decay for very recent associations (under 1 hour)
         if age_hours < 1.0 {
@@ -202,7 +202,7 @@ pub struct ConsolidationState {
     pub consolidation_tag: bool,
 
     /// Last replay timestamp
-    pub last_replayed: Option<DateTime<Utc>>,
+    pub last_replayed: Option<Timestamp>,
 }
 
 impl ConsolidationState {
@@ -304,10 +304,10 @@ pub struct Memory {
     pub source: MemorySource,
 
     /// When this memory was encoded
-    pub encoded_at: DateTime<Utc>,
+    pub encoded_at: Timestamp,
 
     /// Last access time
-    pub last_accessed: Option<DateTime<Utc>>,
+    pub last_accessed: Option<Timestamp>,
 
     /// Access count
     pub access_count: u32,
@@ -330,7 +330,7 @@ impl Memory {
             associations: Vec::new(),
             episode_id: None,
             source,
-            encoded_at: Utc::now(),
+            encoded_at: Timestamp::now(),
             last_accessed: None,
             access_count: 0,
         }
@@ -374,7 +374,7 @@ impl Memory {
 
         // Recency: exponential decay over 24 hours
         #[allow(clippy::cast_precision_loss)] // Hours won't exceed f32 precision
-        let age_hours = (Utc::now() - self.encoded_at).num_hours() as f32;
+        let age_hours = Timestamp::now().duration_since(self.encoded_at).as_hours() as f32;
         let recency = (-0.1 * age_hours).exp().clamp(0.0, 1.0) * 0.2;
 
         let tag_bonus = if self.consolidation.consolidation_tag {
@@ -463,10 +463,10 @@ pub struct Episode {
     pub context_vector: Option<Vec<f32>>,
 
     /// When episode started
-    pub started_at: DateTime<Utc>,
+    pub started_at: Timestamp,
 
     /// When episode ended (None if current)
-    pub ended_at: Option<DateTime<Utc>>,
+    pub ended_at: Option<Timestamp>,
 
     /// What caused this episode boundary
     pub boundary_type: BoundaryType,
@@ -489,7 +489,7 @@ impl Episode {
             id: EpisodeId::new(),
             label,
             context_vector: None,
-            started_at: Utc::now(),
+            started_at: Timestamp::now(),
             ended_at: None,
             boundary_type,
             boundary_trigger: None,
@@ -513,14 +513,15 @@ impl Episode {
 
     /// Close this episode
     pub fn close(&mut self) {
-        self.ended_at = Some(Utc::now());
+        self.ended_at = Some(Timestamp::now());
     }
 
     /// Duration in milliseconds (if closed)
     #[must_use]
     pub fn duration_ms(&self) -> Option<i64> {
-        self.ended_at
-            .map(|end| (end - self.started_at).num_milliseconds())
+        self.ended_at.map(|end| {
+            i64::try_from(end.duration_since(self.started_at).as_millis()).unwrap_or(i64::MAX)
+        })
     }
 }
 
@@ -673,7 +674,7 @@ mod tests {
         let mut state = ConsolidationState::tagged();
         state.strength = 0.5;
         state.replay_count = 3;
-        state.last_replayed = Some(Utc::now());
+        state.last_replayed = Some(Timestamp::now());
 
         let json = serde_json::to_string(&state).expect("should serialize");
         let parsed: ConsolidationState = serde_json::from_str(&json).expect("should deserialize");
@@ -934,7 +935,7 @@ mod tests {
             target_id: Uuid::new_v4(),
             weight: 0.75,
             association_type: AssociationType::Semantic,
-            last_coactivated: Utc::now(),
+            last_coactivated: Timestamp::now(),
             coactivation_count: 5,
             eligibility_trace: 0.0,
         };
@@ -1134,12 +1135,12 @@ mod tests {
             target_id: Uuid::new_v4(),
             weight: 1.0,
             association_type: AssociationType::Semantic,
-            last_coactivated: Utc::now() - chrono::Duration::hours(24),
+            last_coactivated: Timestamp::now() - jiff::SignedDuration::from_hours(24),
             coactivation_count: 5, // < 10, so exponential decay
             eligibility_trace: 0.0,
         };
 
-        let decay = assoc.calculate_decay(Utc::now());
+        let decay = assoc.calculate_decay(Timestamp::now());
 
         // Exp decay: exp(-0.03 * 24) = exp(-0.72) ≈ 0.486
         assert!(decay < 0.5);
@@ -1152,12 +1153,12 @@ mod tests {
             target_id: Uuid::new_v4(),
             weight: 1.0,
             association_type: AssociationType::Semantic,
-            last_coactivated: Utc::now() - chrono::Duration::hours(24),
+            last_coactivated: Timestamp::now() - jiff::SignedDuration::from_hours(24),
             coactivation_count: 20, // >= 10, so power-law decay
             eligibility_trace: 0.0,
         };
 
-        let decay = assoc.calculate_decay(Utc::now());
+        let decay = assoc.calculate_decay(Timestamp::now());
 
         // Power law: 24^(-0.1) ≈ 0.72
         assert!(decay > 0.7);
@@ -1168,7 +1169,7 @@ mod tests {
             coactivation_count: 5,
             ..assoc
         };
-        assert!(decay > short_term_assoc.calculate_decay(Utc::now()));
+        assert!(decay > short_term_assoc.calculate_decay(Timestamp::now()));
     }
 
     #[test]
@@ -1177,11 +1178,11 @@ mod tests {
             target_id: Uuid::new_v4(),
             weight: 1.0,
             association_type: AssociationType::Temporal,
-            last_coactivated: Utc::now() - chrono::Duration::minutes(30),
+            last_coactivated: Timestamp::now() - jiff::SignedDuration::from_mins(30),
             coactivation_count: 1,
             eligibility_trace: 0.0,
         };
-        assert_eq!(assoc.calculate_decay(Utc::now()), 1.0);
+        assert_eq!(assoc.calculate_decay(Timestamp::now()), 1.0);
     }
 
     #[test]

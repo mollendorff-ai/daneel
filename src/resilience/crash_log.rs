@@ -8,7 +8,7 @@ use std::io::Write;
 use std::panic::PanicHookInfo;
 use std::path::PathBuf;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 /// Directory for crash logs
@@ -18,7 +18,7 @@ const CRASH_LOG_DIR: &str = "logs";
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CrashReport {
     /// Timestamp of the crash
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 
     /// Panic message
     pub message: String,
@@ -81,7 +81,7 @@ impl CrashReport {
         };
 
         Self {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             message,
             location,
             backtrace: backtrace_str,
@@ -100,7 +100,7 @@ impl CrashReport {
     /// Get the filename for this crash report
     #[must_use]
     pub fn filename(&self) -> String {
-        format!("panic_{}.json", self.timestamp.format("%Y%m%d_%H%M%S"))
+        format!("panic_{}.json", self.timestamp.strftime("%Y%m%d_%H%M%S"))
     }
 
     /// Save crash report to file
@@ -225,9 +225,7 @@ mod tests {
 
     fn create_test_report() -> CrashReport {
         CrashReport {
-            timestamp: chrono::DateTime::parse_from_rfc3339("2025-12-19T10:30:00Z")
-                .unwrap()
-                .with_timezone(&Utc),
+            timestamp: "2025-12-19T10:30:00Z".parse::<jiff::Timestamp>().unwrap(),
             message: "test panic".to_string(),
             location: Some("src/main.rs:42:10".to_string()),
             backtrace: None,
@@ -249,7 +247,7 @@ mod tests {
     #[test]
     fn test_crash_report_serializes_correctly() {
         let report = CrashReport {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             message: "test panic".to_string(),
             location: Some("src/main.rs:42:10".to_string()),
             backtrace: None,
@@ -310,9 +308,7 @@ mod tests {
     #[test]
     fn test_crash_report_with_cognitive_state_preserves_other_fields() {
         let report = CrashReport {
-            timestamp: chrono::DateTime::parse_from_rfc3339("2025-12-19T10:30:00Z")
-                .unwrap()
-                .with_timezone(&Utc),
+            timestamp: "2025-12-19T10:30:00Z".parse::<jiff::Timestamp>().unwrap(),
             message: "original message".to_string(),
             location: Some("src/lib.rs:100:5".to_string()),
             backtrace: Some("backtrace info".to_string()),
@@ -436,9 +432,7 @@ mod tests {
     #[test]
     fn test_filename_uses_timestamp() {
         let report1 = CrashReport {
-            timestamp: chrono::DateTime::parse_from_rfc3339("2025-01-01T00:00:00Z")
-                .unwrap()
-                .with_timezone(&Utc),
+            timestamp: "2025-01-01T00:00:00Z".parse::<jiff::Timestamp>().unwrap(),
             message: "test".to_string(),
             location: None,
             backtrace: None,
@@ -447,9 +441,7 @@ mod tests {
         };
 
         let report2 = CrashReport {
-            timestamp: chrono::DateTime::parse_from_rfc3339("2025-06-15T23:59:59Z")
-                .unwrap()
-                .with_timezone(&Utc),
+            timestamp: "2025-06-15T23:59:59Z".parse::<jiff::Timestamp>().unwrap(),
             message: "test".to_string(),
             location: None,
             backtrace: None,

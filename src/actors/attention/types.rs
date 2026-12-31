@@ -15,7 +15,7 @@
 //! mechanism emerges the experience of directed attention.
 
 use crate::core::types::WindowId;
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use ractor::RpcReplyPort;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -187,10 +187,11 @@ pub struct FocusState {
     pub current_focus: Option<WindowId>,
 
     /// How long the current focus has been held
-    pub focus_duration: Duration,
+    #[serde(with = "crate::stored_duration")]
+    pub focus_duration: SignedDuration,
 
     /// When the last shift occurred
-    pub last_shift: DateTime<Utc>,
+    pub last_shift: Timestamp,
 }
 
 impl FocusState {
@@ -199,8 +200,8 @@ impl FocusState {
     pub fn new() -> Self {
         Self {
             current_focus: None,
-            focus_duration: Duration::zero(),
-            last_shift: Utc::now(),
+            focus_duration: SignedDuration::ZERO,
+            last_shift: Timestamp::now(),
         }
     }
 
@@ -208,7 +209,7 @@ impl FocusState {
     ///
     /// Updates the focus state to track the new window and resets timing.
     pub fn focus_on(&mut self, window_id: WindowId) {
-        let now = Utc::now();
+        let now = Timestamp::now();
 
         // If we're shifting focus, record the shift time
         if self.current_focus.is_some() {
@@ -216,7 +217,7 @@ impl FocusState {
         }
 
         self.current_focus = Some(window_id);
-        self.focus_duration = Duration::zero();
+        self.focus_duration = SignedDuration::ZERO;
     }
 
     /// Clear the current focus
@@ -225,15 +226,15 @@ impl FocusState {
     /// where attention is free to be captured by the next salient stimulus.
     pub fn clear_focus(&mut self) {
         self.current_focus = None;
-        self.focus_duration = Duration::zero();
-        self.last_shift = Utc::now();
+        self.focus_duration = SignedDuration::ZERO;
+        self.last_shift = Timestamp::now();
     }
 
     /// Update the focus duration
     ///
     /// Call this periodically to track how long attention has been held.
     /// Useful for detecting "stuck" attention or implementing attention decay.
-    pub fn update_duration(&mut self, elapsed: Duration) {
+    pub fn update_duration(&mut self, elapsed: SignedDuration) {
         self.focus_duration += elapsed;
     }
 
@@ -392,13 +393,13 @@ mod tests {
         let window_id = WindowId::new();
 
         state.focus_on(window_id);
-        assert_eq!(state.focus_duration, Duration::zero());
+        assert_eq!(state.focus_duration, SignedDuration::ZERO);
 
-        state.update_duration(Duration::milliseconds(100));
-        assert_eq!(state.focus_duration, Duration::milliseconds(100));
+        state.update_duration(SignedDuration::from_millis(100));
+        assert_eq!(state.focus_duration, SignedDuration::from_millis(100));
 
-        state.update_duration(Duration::milliseconds(50));
-        assert_eq!(state.focus_duration, Duration::milliseconds(150));
+        state.update_duration(SignedDuration::from_millis(50));
+        assert_eq!(state.focus_duration, SignedDuration::from_millis(150));
     }
 
     #[test]
@@ -550,7 +551,7 @@ mod tests {
         let state = FocusState::default();
         assert!(!state.is_focused());
         assert_eq!(state.focused_window(), None);
-        assert_eq!(state.focus_duration, Duration::zero());
+        assert_eq!(state.focus_duration, SignedDuration::ZERO);
     }
 
     #[test]
@@ -743,7 +744,7 @@ mod tests {
     fn focus_state_serde() {
         let mut state = FocusState::new();
         state.focus_on(WindowId::new());
-        state.update_duration(Duration::milliseconds(100));
+        state.update_duration(SignedDuration::from_millis(100));
 
         let json = serde_json::to_string(&state).unwrap();
         let deserialized: FocusState = serde_json::from_str(&json).unwrap();

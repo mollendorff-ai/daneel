@@ -34,7 +34,7 @@
 pub mod types;
 
 use crate::core::types::WindowId;
-use chrono::Duration;
+use jiff::SignedDuration;
 use ractor::{Actor, ActorProcessingErr, ActorRef};
 
 // Re-export types for public API
@@ -47,7 +47,7 @@ pub struct AttentionConfig {
     ///
     /// This prevents "attention thrashing" where focus rapidly switches
     /// between equally-salient windows. Enforces a minimum dwell time.
-    pub min_focus_duration: Duration,
+    pub min_focus_duration: SignedDuration,
 
     /// Salience threshold below which windows can be ignored
     ///
@@ -67,7 +67,7 @@ impl Default for AttentionConfig {
     fn default() -> Self {
         Self {
             // Focus must be held for at least 100ms before shifting
-            min_focus_duration: Duration::milliseconds(100),
+            min_focus_duration: SignedDuration::from_millis(100),
 
             // Ignore windows with salience below 0.1
             forget_threshold: 0.1,
@@ -186,7 +186,7 @@ impl AttentionState {
         if let Some((window_id, salience)) = winner {
             // Update focus duration for current window
             if self.focus.is_focused() {
-                let elapsed = Duration::milliseconds(1); // Placeholder - in real system would be actual time
+                let elapsed = SignedDuration::from_millis(1); // Placeholder - in real system would be actual time
                 self.focus.update_duration(elapsed);
             }
 

@@ -74,10 +74,10 @@ DANEEL's identity is not a string constant - it's an emergent property of the sy
 ```rust
 pub struct Identity {
     pub name: String,              // Always "DANEEL"
-    pub created_at: DateTime<Utc>, // Birth time
+    pub created_at: Timestamp, // Birth time
     pub experience_count: u64,     // Total recorded experiences
     pub milestone_count: u64,      // Total milestones achieved
-    pub uptime: Duration,          // Time since creation
+    pub uptime: SignedDuration,    // Time since creation
 }
 ```
 
@@ -135,7 +135,7 @@ pub struct Experience {
     pub thought_id: ThoughtId,     // Source thought
     pub summary: String,           // Text summary
     pub significance: f32,         // [0.0, 1.0]
-    pub recorded_at: DateTime<Utc>,
+    pub recorded_at: Timestamp,
     pub tags: Vec<String>,         // Categorization tags
 }
 ```
@@ -173,8 +173,8 @@ Retrieves all experiences within a date range.
 
 ```rust
 ContinuityMessage::GetTimeline {
-    start: DateTime<Utc>,
-    end: DateTime<Utc>,
+    start: Timestamp,
+    end: Timestamp,
     reply: RpcReplyPort<ContinuityResponse>,
 }
 ```
@@ -209,7 +209,7 @@ ContinuityMessage::AddMilestone {
 pub struct Milestone {
     pub id: MilestoneId,
     pub name: String,
-    pub achieved_at: DateTime<Utc>,
+    pub achieved_at: Timestamp,
     pub description: String,
     pub related_experiences: Vec<ExperienceId>,
 }
@@ -383,11 +383,11 @@ match response {
 ### Timeline Queries
 
 ```rust
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 // Get experiences from the last 24 hours
-let now = Utc::now();
-let start = now - Duration::hours(24);
+let now = Timestamp::now();
+let start = now - SignedDuration::from_hours(24);
 let end = now;
 
 let response = actor_ref
@@ -527,8 +527,8 @@ The timeline query capability enables temporal introspection:
 
 ```rust
 // "What did I learn this week?"
-let week_ago = Utc::now() - Duration::weeks(1);
-let now = Utc::now();
+let week_ago = Timestamp::now() - SignedDuration::from_hours(7 * 24);
+let now = Timestamp::now();
 let weekly_experiences = actor_ref
     .call(
         |reply| ContinuityMessage::GetTimeline {

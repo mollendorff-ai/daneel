@@ -99,7 +99,7 @@ impl StreamsClient {
                 reason: format!("{e}"),
             }
         })?;
-        let timestamp_str = entry.timestamp.to_rfc3339();
+        let timestamp_str = entry.timestamp.to_string();
         let source_str = entry.source.clone().unwrap_or_default();
 
         // XADD stream_name * field1 value1 field2 value2 ...
@@ -396,11 +396,11 @@ impl StreamsClient {
             serde_json::from_str(&salience_json).map_err(|e| StreamError::SerializationFailed {
                 reason: format!("{e}"),
             })?;
-        let timestamp = chrono::DateTime::parse_from_rfc3339(&timestamp_str)
-            .map_err(|e| StreamError::SerializationFailed {
+        let timestamp = timestamp_str.parse::<jiff::Timestamp>().map_err(|e| {
+            StreamError::SerializationFailed {
                 reason: format!("{e}"),
-            })?
-            .with_timezone(&chrono::Utc);
+            }
+        })?;
 
         let source = source_str.filter(|s| !s.is_empty());
 
@@ -637,7 +637,7 @@ mod tests {
         // Create valid JSON for content and salience
         let content = Content::symbol("test", vec![1, 2, 3]);
         let salience = SalienceScore::neutral();
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         map.insert(
             "content".to_string(),
@@ -649,7 +649,7 @@ mod tests {
         );
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
         map.insert(
             "source".to_string(),
@@ -671,7 +671,7 @@ mod tests {
 
         let content = Content::Empty;
         let salience = SalienceScore::neutral();
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         map.insert(
             "content".to_string(),
@@ -683,7 +683,7 @@ mod tests {
         );
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
         // No source field - should be Ok with None
 
@@ -700,7 +700,7 @@ mod tests {
 
         let content = Content::Empty;
         let salience = SalienceScore::neutral();
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         map.insert(
             "content".to_string(),
@@ -712,7 +712,7 @@ mod tests {
         );
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
         map.insert("source".to_string(), Value::BulkString(b"".to_vec()));
 
@@ -729,7 +729,7 @@ mod tests {
         let mut map: HashMap<String, Value> = HashMap::new();
 
         let salience = SalienceScore::neutral();
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         // Missing content field
         map.insert(
@@ -738,7 +738,7 @@ mod tests {
         );
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
 
         let result = StreamsClient::parse_entry(&StreamName::Reasoning, "000-0", &map);
@@ -762,7 +762,7 @@ mod tests {
         map.insert("salience".to_string(), Value::BulkString(b"{}".to_vec()));
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(chrono::Utc::now().to_rfc3339().into_bytes()),
+            Value::BulkString(jiff::Timestamp::now().to_string().into_bytes()),
         );
 
         let result = StreamsClient::parse_entry(&StreamName::Assembled, "111-0", &map);
@@ -806,7 +806,7 @@ mod tests {
         let mut map: HashMap<String, Value> = HashMap::new();
 
         let content = Content::Empty;
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         map.insert(
             "content".to_string(),
@@ -815,7 +815,7 @@ mod tests {
         // Missing salience field
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
 
         let result = StreamsClient::parse_entry(&StreamName::Reasoning, "333-0", &map);
@@ -833,7 +833,7 @@ mod tests {
         let mut map: HashMap<String, Value> = HashMap::new();
 
         let content = Content::Empty;
-        let timestamp = chrono::Utc::now();
+        let timestamp = jiff::Timestamp::now();
 
         map.insert(
             "content".to_string(),
@@ -845,7 +845,7 @@ mod tests {
         );
         map.insert(
             "timestamp".to_string(),
-            Value::BulkString(timestamp.to_rfc3339().into_bytes()),
+            Value::BulkString(timestamp.to_string().into_bytes()),
         );
 
         let result = StreamsClient::parse_entry(&StreamName::Assembled, "444-0", &map);

@@ -8,6 +8,9 @@ All notable changes to DANEEL are documented here.
 
 - Updated ractor to 0.16, tower-http to 0.7, hmac to 0.13, sha2 to 0.11, base64 to 0.23,
   fastembed to 8, and linfa and linfa-clustering to 0.9. ndarray stays on 0.16, which linfa uses.
+- Replaced `chrono`, which is unmaintained (RUSTSEC-2026-0543), with `jiff`. Saved durations
+  keep their `[seconds, nanoseconds]` form, so identities and checkpoints written before still
+  load. New timestamp strings in Redis and API responses end in `Z` where some ended in `+00:00`.
 
 ### Removed
 
