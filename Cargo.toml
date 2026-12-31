@@ -14,7 +14,7 @@ categories = ["science", "simulation"]
 tokio = { version = "1", features = ["full"] }
 
 # Actor framework (Erlang-style supervision)
-ractor = { version = "0.15", features = ["async-trait"] }
+ractor = { version = "0.16", features = ["async-trait"] }
 
 # Redis Streams (ephemeral only - ADR-020)
 redis = { version = "1.0", features = ["tokio-comp", "streams", "json"] }
