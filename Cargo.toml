@@ -56,7 +56,7 @@ tower-http = { version = "0.7", features = ["cors", "trace"] }
 # HMAC authentication
 hmac = "0.12"
 sha2 = "0.10"
-base64 = "0.22"
+base64 = "0.23"
 
 # HTTP types
 http = "1"
