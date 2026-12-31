@@ -6,7 +6,7 @@ use axum::{
     response::IntoResponse,
     Json,
 };
-use chrono::Utc;
+use jiff::Timestamp;
 use redis::AsyncCommands;
 use std::time::Instant;
 use uuid::Uuid;
@@ -163,7 +163,7 @@ pub async fn inject(
 
     // Create stream entry
     let injection_id = format!("inject_{}", Uuid::new_v4());
-    let timestamp = Utc::now();
+    let timestamp = Timestamp::now();
 
     // Convert f32 vector to bytes and wrap in Content::Raw for cognitive loop
     let vector_bytes: Vec<u8> = normalized.iter().flat_map(|f| f.to_le_bytes()).collect();
@@ -182,7 +182,7 @@ pub async fn inject(
             "salience",
             serde_json::to_string(&salience).unwrap_or_default(),
         ),
-        ("timestamp", timestamp.to_rfc3339()),
+        ("timestamp", timestamp.to_string()),
     ];
 
     let _: String = conn
@@ -208,7 +208,7 @@ pub async fn inject(
         ("entropy_pre", entropy_pre.to_string()),
         ("entropy_post", entropy_post.to_string()),
         ("status", "absorbed".to_string()),
-        ("timestamp", timestamp.to_rfc3339()),
+        ("timestamp", timestamp.to_string()),
     ];
 
     let _: Result<String, _> = conn.xadd("audit:injections", "*", &audit_data).await;
@@ -352,7 +352,7 @@ pub async fn extended_metrics(
     };
 
     Ok(Json(ExtendedMetricsResponse {
-        timestamp: Utc::now(),
+        timestamp: Timestamp::now(),
         stream_competition,
         entropy,
         fractality,
@@ -754,7 +754,7 @@ fn parse_injection_record(entry: redis::Value) -> Result<InjectionRecord, ()> {
             if let redis::Value::Array(field_arr) = fields {
                 let mut record = InjectionRecord {
                     id: String::new(),
-                    timestamp: Utc::now(),
+                    timestamp: Timestamp::now(),
                     label: String::new(),
                     key_id: String::new(),
                     entropy_pre: 0.0,
@@ -776,8 +776,8 @@ fn parse_injection_record(entry: redis::Value) -> Result<InjectionRecord, ()> {
                             "entropy_post" => record.entropy_post = val_str.parse().unwrap_or(0.0),
                             "status" => record.status = val_str.to_string(),
                             "timestamp" => {
-                                if let Ok(ts) = chrono::DateTime::parse_from_rfc3339(&val_str) {
-                                    record.timestamp = ts.with_timezone(&Utc);
+                                if let Ok(ts) = val_str.parse::<jiff::Timestamp>() {
+                                    record.timestamp = ts;
                                 }
                             }
                             _ => {}

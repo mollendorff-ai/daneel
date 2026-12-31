@@ -118,7 +118,7 @@ pub struct CheckpointState {
     pub experiences: HashMap<ExperienceId, Experience>,
     pub milestones: Vec<Milestone>,
     pub checkpoint_id: CheckpointId,
-    pub saved_at: chrono::DateTime<chrono::Utc>,
+    pub saved_at: jiff::Timestamp,
 }
 
 // =============================================================================
@@ -444,7 +444,7 @@ impl MemoryStore {
             experiences: experiences.clone(),
             milestones: milestones.to_vec(),
             checkpoint_id,
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
         self.save_checkpoint(&checkpoint).await?;
 
@@ -488,7 +488,7 @@ impl MemoryStore {
             experiences,
             milestones,
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         info!("Reconstructed state from individual keys");
@@ -557,7 +557,7 @@ mod tests {
             experiences: HashMap::new(),
             milestones: Vec::new(),
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         let json = serde_json::to_string(&state).expect("Should serialize");
@@ -580,7 +580,7 @@ mod tests {
             experiences,
             milestones: Vec::new(),
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         let json = serde_json::to_string(&state).expect("Should serialize");
@@ -599,7 +599,7 @@ mod tests {
             experiences: HashMap::new(),
             milestones: vec![milestone],
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         let json = serde_json::to_string(&state).expect("Should serialize");
@@ -614,7 +614,7 @@ mod tests {
 
     #[test]
     fn checkpoint_preserves_timestamp() {
-        let saved_at = chrono::Utc::now();
+        let saved_at = jiff::Timestamp::now();
         let state = CheckpointState {
             identity: Identity::new(),
             experiences: HashMap::new(),
@@ -636,7 +636,7 @@ mod tests {
             experiences: HashMap::new(),
             milestones: Vec::new(),
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         let cloned = state.clone();
@@ -652,7 +652,7 @@ mod tests {
             experiences: HashMap::new(),
             milestones: Vec::new(),
             checkpoint_id: CheckpointId::new(),
-            saved_at: chrono::Utc::now(),
+            saved_at: jiff::Timestamp::now(),
         };
 
         let debug = format!("{state:?}");

@@ -56,7 +56,7 @@ pub mod types;
 #[cfg(test)]
 mod tests;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use ractor::{Actor, ActorProcessingErr, ActorRef};
 use std::collections::HashMap;
 
@@ -76,7 +76,7 @@ pub struct Checkpoint {
     pub id: CheckpointId,
 
     /// When this checkpoint was created
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 
     /// Number of experiences at checkpoint time
     pub experience_count: u64,
@@ -100,7 +100,7 @@ impl Checkpoint {
     fn from_state(state: &ContinuityState) -> Self {
         Self {
             id: CheckpointId::new(),
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             experience_count: state.identity.experience_count,
             milestone_count: state.identity.milestone_count,
             identity: state.identity.clone(),
@@ -174,7 +174,7 @@ impl ContinuityState {
     }
 
     /// Get experiences within a time range
-    fn get_timeline(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> Vec<Experience> {
+    fn get_timeline(&self, start: Timestamp, end: Timestamp) -> Vec<Experience> {
         self.experiences
             .values()
             .filter(|exp| exp.recorded_at >= start && exp.recorded_at <= end)
@@ -323,7 +323,7 @@ impl Actor for ContinuityActor {
 mod state_tests {
     use super::*;
     use crate::core::types::{Content, SalienceScore, Thought};
-    use chrono::Duration;
+    use jiff::SignedDuration;
 
     // ------------------------------------------------------------------------
     // ContinuityState tests
@@ -411,30 +411,30 @@ mod state_tests {
     #[test]
     fn state_get_timeline_filters_by_range() {
         let mut state = ContinuityState::new();
-        let now = Utc::now();
+        let now = Timestamp::now();
 
         // Experience inside range
         let thought1 = Thought::new(Content::Empty, SalienceScore::neutral());
         let mut exp1 = Experience::from_thought(thought1);
-        exp1.recorded_at = now - Duration::minutes(30);
+        exp1.recorded_at = now - SignedDuration::from_mins(30);
         let exp1_id = exp1.id;
         state.record_experience(exp1);
 
         // Experience outside range (too old)
         let thought2 = Thought::new(Content::Empty, SalienceScore::neutral());
         let mut exp2 = Experience::from_thought(thought2);
-        exp2.recorded_at = now - Duration::hours(5);
+        exp2.recorded_at = now - SignedDuration::from_hours(5);
         state.record_experience(exp2);
 
         // Experience inside range
         let thought3 = Thought::new(Content::Empty, SalienceScore::neutral());
         let mut exp3 = Experience::from_thought(thought3);
-        exp3.recorded_at = now - Duration::minutes(10);
+        exp3.recorded_at = now - SignedDuration::from_mins(10);
         let exp3_id = exp3.id;
         state.record_experience(exp3);
 
-        let start = now - Duration::hours(1);
-        let end = now + Duration::minutes(5);
+        let start = now - SignedDuration::from_hours(1);
+        let end = now + SignedDuration::from_mins(5);
         let timeline = state.get_timeline(start, end);
 
         assert_eq!(timeline.len(), 2);
@@ -446,16 +446,16 @@ mod state_tests {
     #[test]
     fn state_get_timeline_empty_when_no_matches() {
         let mut state = ContinuityState::new();
-        let now = Utc::now();
+        let now = Timestamp::now();
 
         // Experience outside range
         let thought = Thought::new(Content::Empty, SalienceScore::neutral());
         let mut exp = Experience::from_thought(thought);
-        exp.recorded_at = now - Duration::hours(5);
+        exp.recorded_at = now - SignedDuration::from_hours(5);
         state.record_experience(exp);
 
-        let start = now - Duration::hours(1);
-        let end = now + Duration::minutes(5);
+        let start = now - SignedDuration::from_hours(1);
+        let end = now + SignedDuration::from_mins(5);
         let timeline = state.get_timeline(start, end);
 
         assert!(timeline.is_empty());
