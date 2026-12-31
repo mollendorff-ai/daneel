@@ -14,7 +14,7 @@ categories = ["science", "simulation"]
 tokio = { version = "1", features = ["full"] }
 
 # Actor framework (Erlang-style supervision)
-ractor = { version = "0.15", features = ["async-trait"] }
+ractor = { version = "0.16", features = ["async-trait"] }
 
 # Redis Streams (ephemeral only - ADR-020)
 redis = { version = "1.0", features = ["tokio-comp", "streams", "json"] }
@@ -51,21 +51,21 @@ rand = "0.10"
 # HTTP API (Phase 2 - Injection API)
 axum = "0.8"
 tower = "0.5"
-tower-http = { version = "0.6", features = ["cors", "trace"] }
+tower-http = { version = "0.7", features = ["cors", "trace"] }
 
 # HMAC authentication
-hmac = "0.12"
-sha2 = "0.10"
-base64 = "0.22"
+hmac = "0.13"
+sha2 = "0.11"
+base64 = "0.23"
 
 # HTTP types
 http = "1"
 
 # Text Embeddings (Phase 2 - Forward-only embeddings for Law Crystal analysis)
-fastembed = "5"
-linfa = { version = "0.8.1", features = ["serde"] }
-linfa-clustering = "0.8.1"
-ndarray = "0.16"
+fastembed = "8"
+linfa = { version = "0.9.0", features = ["serde"] }
+linfa-clustering = "0.9.0"
+ndarray = "0.17"
 
 [dev-dependencies]
 tokio-test = "0.4"
