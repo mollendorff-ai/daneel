@@ -3,7 +3,7 @@
 //! Save and restore cognitive state for crash recovery.
 //! Part of RES-5: Redis Checkpoint + Replay.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 /// Configuration for checkpointing
@@ -33,7 +33,7 @@ impl Default for CheckpointConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Checkpoint {
     /// Timestamp when checkpoint was created
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 
     /// Number of thoughts processed
     pub thought_count: u64,
@@ -68,7 +68,7 @@ impl Checkpoint {
         sequence: u64,
     ) -> Self {
         Self {
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             thought_count,
             salience_weights,
             drive_state: DriveState {
@@ -261,9 +261,9 @@ mod tests {
         assert!(checkpoint.drive_state.auxiliary_drives.is_empty());
         assert_eq!(checkpoint.sequence, 42);
         // Timestamp should be recent (within last minute)
-        let now = chrono::Utc::now();
+        let now = jiff::Timestamp::now();
         let diff = now - checkpoint.timestamp;
-        assert!(diff.num_seconds() < 60);
+        assert!(diff.as_secs() < 60);
     }
 
     #[test]

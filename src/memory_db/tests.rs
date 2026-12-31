@@ -84,7 +84,7 @@ fn association_creation() {
         target_id: uuid::Uuid::new_v4(),
         weight: 0.5,
         association_type: AssociationType::Semantic,
-        last_coactivated: chrono::Utc::now(),
+        last_coactivated: jiff::Timestamp::now(),
         coactivation_count: 1,
         eligibility_trace: 0.0,
     };

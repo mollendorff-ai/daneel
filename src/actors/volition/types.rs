@@ -164,7 +164,7 @@ pub struct Commitment {
     pub description: String,
 
     /// When this commitment was made
-    pub committed_at: chrono::DateTime<chrono::Utc>,
+    pub committed_at: jiff::Timestamp,
 
     /// Priority relative to other commitments (higher = more important)
     pub priority: u8,
@@ -177,7 +177,7 @@ impl Commitment {
         Self {
             name: name.into(),
             description: description.into(),
-            committed_at: chrono::Utc::now(),
+            committed_at: jiff::Timestamp::now(),
             priority: 50, // Default middle priority
         }
     }

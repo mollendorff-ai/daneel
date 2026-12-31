@@ -22,7 +22,7 @@ TEMPLATE = f'{OUTPUT_DIR}/template.tex'
 PLANTUML_SERVER = 'https://www.plantuml.com/plantuml'
 
 # Paper metadata
-TITLE = 'DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence'
+TITLE = 'DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested'
 AUTHOR = 'Louis C. Tavares'
 DATE = 'December 2025'
 

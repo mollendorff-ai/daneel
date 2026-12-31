@@ -33,7 +33,7 @@
 //!                    └───────────────────┘
 //! ```
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -188,7 +188,7 @@ pub struct StreamEntry {
     pub salience: SalienceScore,
 
     /// When this entry was created
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 
     /// Optional source identifier (e.g., "`camera_01`", "`memory_retrieval`")
     pub source: Option<String>,
@@ -203,7 +203,7 @@ impl StreamEntry {
             stream,
             content,
             salience,
-            timestamp: Utc::now(),
+            timestamp: Timestamp::now(),
             source: None,
         }
     }
@@ -217,7 +217,7 @@ impl StreamEntry {
 
     /// Create a stream entry with a specific timestamp
     #[must_use]
-    pub const fn with_timestamp(mut self, timestamp: DateTime<Utc>) -> Self {
+    pub const fn with_timestamp(mut self, timestamp: Timestamp) -> Self {
         self.timestamp = timestamp;
         self
     }
@@ -520,9 +520,7 @@ mod tests {
 
     #[test]
     fn stream_entry_with_timestamp() {
-        use chrono::TimeZone;
-
-        let custom_time = Utc.with_ymd_and_hms(2024, 6, 15, 10, 30, 0).unwrap();
+        let custom_time = "2024-06-15T10:30:00Z".parse::<Timestamp>().unwrap();
         let entry = StreamEntry::new(
             "1234567890123-0".to_string(),
             StreamName::Memory,

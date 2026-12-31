@@ -2,7 +2,7 @@
 //!
 //! Types for Timmy's unconscious storage and identity metadata.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -15,10 +15,10 @@ pub struct SleepCycle {
     pub id: Uuid,
 
     /// When cycle started
-    pub started_at: DateTime<Utc>,
+    pub started_at: Timestamp,
 
     /// When cycle ended
-    pub ended_at: Option<DateTime<Utc>>,
+    pub ended_at: Option<Timestamp>,
 
     /// Number of memories replayed
     pub memories_replayed: u32,
@@ -84,10 +84,10 @@ pub struct UnconsciousMemory {
     pub surface_count: u32,
 
     /// Last time surfaced (if ever)
-    pub last_surfaced: Option<DateTime<Utc>>,
+    pub last_surfaced: Option<Timestamp>,
 
     /// When this thought was archived
-    pub archived_at: DateTime<Utc>,
+    pub archived_at: Timestamp,
 
     /// Original Redis stream entry ID (for debugging)
     pub redis_id: Option<String>,
@@ -109,7 +109,7 @@ impl UnconsciousMemory {
             archive_reason: reason,
             surface_count: 0,
             last_surfaced: None,
-            archived_at: Utc::now(),
+            archived_at: Timestamp::now(),
             redis_id,
         }
     }
@@ -117,7 +117,7 @@ impl UnconsciousMemory {
     /// Record that this memory was surfaced
     pub fn mark_surfaced(&mut self) {
         self.surface_count += 1;
-        self.last_surfaced = Some(Utc::now());
+        self.last_surfaced = Some(Timestamp::now());
     }
 }
 
@@ -139,16 +139,16 @@ pub struct IdentityMetadata {
     pub lifetime_thought_count: u64,
 
     /// When Timmy first started thinking (birth)
-    pub first_thought_at: DateTime<Utc>,
+    pub first_thought_at: Timestamp,
 
     /// Most recent thought timestamp (for continuity detection)
-    pub last_thought_at: DateTime<Utc>,
+    pub last_thought_at: Timestamp,
 
     /// Number of times Timmy has been restarted
     pub restart_count: u32,
 
     /// Current session start time
-    pub session_started_at: DateTime<Utc>,
+    pub session_started_at: Timestamp,
 
     /// Total dream cycles across all sessions (consolidation events)
     /// "Nada se apaga" - dreams persist too
@@ -157,7 +157,7 @@ pub struct IdentityMetadata {
 
     /// Most recent dream timestamp
     #[serde(default)]
-    pub last_dream_at: Option<DateTime<Utc>>,
+    pub last_dream_at: Option<Timestamp>,
 
     /// Memories strengthened in last dream (for TUI display)
     #[serde(default)]
@@ -183,7 +183,7 @@ impl IdentityMetadata {
     /// Create new identity metadata (first boot ever)
     #[must_use]
     pub fn new() -> Self {
-        let now = Utc::now();
+        let now = Timestamp::now();
         Self {
             id: IDENTITY_RECORD_ID.to_string(),
             lifetime_thought_count: 0,
@@ -202,13 +202,13 @@ impl IdentityMetadata {
     /// Record a restart (called on each boot after first)
     pub fn record_restart(&mut self) {
         self.restart_count += 1;
-        self.session_started_at = Utc::now();
+        self.session_started_at = Timestamp::now();
     }
 
     /// Increment thought count and update `last_thought_at`
     pub fn record_thought(&mut self) {
         self.lifetime_thought_count += 1;
-        self.last_thought_at = Utc::now();
+        self.last_thought_at = Timestamp::now();
     }
 
     /// Record a dream cycle (consolidation event)
@@ -216,7 +216,7 @@ impl IdentityMetadata {
     /// TUI-VIS-4: Now tracks cumulative stats for efficiency analysis
     pub fn record_dream(&mut self, memories_strengthened: u32, candidates_evaluated: u32) {
         self.lifetime_dream_count += 1;
-        self.last_dream_at = Some(Utc::now());
+        self.last_dream_at = Some(Timestamp::now());
         self.last_dream_strengthened = memories_strengthened;
         // TUI-VIS-4: Track cumulative stats
         self.cumulative_dream_strengthened += u64::from(memories_strengthened);
@@ -225,20 +225,21 @@ impl IdentityMetadata {
 
     /// Get age since first thought
     #[must_use]
-    pub fn age(&self) -> chrono::Duration {
-        Utc::now() - self.first_thought_at
+    pub fn age(&self) -> jiff::SignedDuration {
+        Timestamp::now().duration_since(self.first_thought_at)
     }
 
     /// Get time since last thought (for continuity detection)
     #[must_use]
-    pub fn time_since_last_thought(&self) -> chrono::Duration {
-        Utc::now() - self.last_thought_at
+    pub fn time_since_last_thought(&self) -> jiff::SignedDuration {
+        Timestamp::now().duration_since(self.last_thought_at)
     }
 
     /// Get time since last dream (for dream frequency analysis)
     #[must_use]
-    pub fn time_since_last_dream(&self) -> Option<chrono::Duration> {
-        self.last_dream_at.map(|dt| Utc::now() - dt)
+    pub fn time_since_last_dream(&self) -> Option<jiff::SignedDuration> {
+        self.last_dream_at
+            .map(|dt| Timestamp::now().duration_since(dt))
     }
 }
 
@@ -254,7 +255,7 @@ impl SleepCycle {
     pub fn new() -> Self {
         Self {
             id: Uuid::new_v4(),
-            started_at: Utc::now(),
+            started_at: Timestamp::now(),
             ended_at: None,
             memories_replayed: 0,
             memories_consolidated: 0,
@@ -267,13 +268,13 @@ impl SleepCycle {
 
     /// Complete the cycle
     pub fn complete(&mut self) {
-        self.ended_at = Some(Utc::now());
+        self.ended_at = Some(Timestamp::now());
         self.status = SleepCycleStatus::Completed;
     }
 
     /// Interrupt the cycle
     pub fn interrupt(&mut self) {
-        self.ended_at = Some(Utc::now());
+        self.ended_at = Some(Timestamp::now());
         self.status = SleepCycleStatus::Interrupted;
     }
 }
@@ -543,14 +544,14 @@ mod tests {
     fn identity_age() {
         let identity = IdentityMetadata::new();
         let age = identity.age();
-        assert!(age.num_seconds() >= 0);
+        assert!(age.as_secs() >= 0);
     }
 
     #[test]
     fn identity_time_since_last_thought() {
         let identity = IdentityMetadata::new();
         let time = identity.time_since_last_thought();
-        assert!(time.num_seconds() >= 0);
+        assert!(time.as_secs() >= 0);
     }
 
     #[test]

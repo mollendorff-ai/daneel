@@ -379,7 +379,7 @@ impl MemoryDb {
         // Update consolidation state
         memory.consolidation.strength = (memory.consolidation.strength + strength_delta).min(1.0);
         memory.consolidation.replay_count += 1;
-        memory.consolidation.last_replayed = Some(chrono::Utc::now());
+        memory.consolidation.last_replayed = Some(jiff::Timestamp::now());
 
         // Get vector from point via get_vector() helper (qdrant-client 1.16+ API)
         let vector: Vec<f32> = point
@@ -1163,7 +1163,7 @@ impl MemoryDb {
                 target_id: target_uuid,
                 weight: 0.1,                                 // Initial weak connection
                 association_type: AssociationType::Semantic, // Default
-                last_coactivated: chrono::Utc::now(),
+                last_coactivated: jiff::Timestamp::now(),
                 coactivation_count: 0,
                 eligibility_trace: 0.0,
             });
@@ -1189,7 +1189,7 @@ impl MemoryDb {
         assoc.weight = (assoc.weight + weight_delta).clamp(0.0, 1.0);
 
         // Update metadata
-        assoc.last_coactivated = chrono::Utc::now();
+        assoc.last_coactivated = jiff::Timestamp::now();
         assoc.coactivation_count += 1;
 
         // 6. Save updated memory

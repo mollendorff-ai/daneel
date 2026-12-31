@@ -46,7 +46,7 @@ impl EmbeddingEngine {
         info!("Initializing embedding engine (bge-base-en-v1.5, 768 dims)...");
 
         let model = fastembed::TextEmbedding::try_new(
-            fastembed::InitOptions::new(fastembed::EmbeddingModel::BGEBaseENV15)
+            fastembed::TextInitOptions::new(fastembed::EmbeddingModel::BGEBaseENV15)
                 .with_show_download_progress(true),
         )
         .map_err(|e| EmbeddingError::InitFailed(e.to_string()))?;
@@ -122,6 +122,7 @@ impl EmbeddingEngine {
 
     /// Get count of embeddings generated this session
     #[cfg_attr(coverage_nightly, coverage(off))]
+    #[must_use]
     pub const fn embed_count(&self) -> u64 {
         self.embed_count
     }

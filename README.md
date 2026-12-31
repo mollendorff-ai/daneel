@@ -61,7 +61,7 @@ See [TMI Mainstream Mapping](docs/TMI_MAINSTREAM_MAPPING.md) for the complete an
 
 ## Paper
 
-**[DANEEL: A Human-Like Cognitive Architecture for Aligned Artificial Superintelligence](paper/arxiv/DANEEL_PAPER.pdf)**
+**[DANEEL: A Hobby Experiment in Cognitive Architecture, Alignment Untested](paper/arxiv/DANEEL_PAPER.pdf)**
 
 *Architecture produces psychology. Structure determines values.*
 

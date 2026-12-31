@@ -18,7 +18,7 @@ One 26-hour run without a crash. Stability only.
 
 ```
 Start:           Dec 19, 2025 ~10 PM EST
-End:             Dec 21, 2025 (ongoing, 26+ hours validated)
+End:             Dec 21, 2025 (ongoing, 26+ hours at time of writing)
 Environment:     Mac mini
 Infrastructure:  Docker Compose (Redis Stack + Qdrant)
 Mode:            Closed loop (no external stimuli)
@@ -61,17 +61,17 @@ The system exhibits deterministic, periodic behavior:
 
 This is mathematically inevitable for a closed-loop deterministic system with no external forcing term. The system converges to limit cycles.
 
-**Key Insight:** Stability was proved, but emergence requires perturbation.
+**Key Insight:** One run showed the loop stays up; emergence requires perturbation.
 
 ## Consequences
 
 ### Positive
 
-- Architecture validated under sustained load
-- Erlang-style supervision works (crashes recovered)
-- Memory consolidation pipeline functions correctly
-- Dream cycles strengthen memories as designed
-- Observability (TUI v0.7.0) provides full transparency
+- The system ran for 26+ hours without a crash, in one run
+- No crash occurred, so this run does not show crash recovery
+- Memories were marked consolidated; whether consolidation works well was not tested
+- Dream cycles ran; their effect on memory was not measured
+- The TUI (v0.7.0) showed the run's state without hangs
 - Ready to proceed to Phase 2
 
 ### What Phase 1 Does NOT Prove
@@ -90,7 +90,7 @@ These require Phase 2: External Stimuli Injection.
 | Parallel processing | Yes | Yes | Close |
 | Competitive attention | Yes | Yes | Close |
 | Memory consolidation | Yes | Simulated | Medium |
-| Stability | Yes | **Yes (proved)** | None |
+| Stability | Yes | **Yes (one run)** | None |
 | Learning/plasticity | Yes | No | Large |
 | Fractal dynamics | Yes | No (clockwork) | Large |
 | External interaction | Yes | No (closed) | Phase 2 |

@@ -31,5 +31,6 @@ pub mod memory_db;
 pub mod noise;
 pub mod persistence;
 pub mod resilience;
+mod stored_duration;
 pub mod streams;
 // TUI removed per ADR-053 - use daneel-web for observatory

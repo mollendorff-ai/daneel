@@ -13,7 +13,7 @@
 
 use super::*;
 use crate::core::types::WindowId;
-use chrono::Duration;
+use jiff::SignedDuration;
 use ractor::rpc::CallResult;
 use ractor::Actor;
 
@@ -76,7 +76,7 @@ async fn test_actor_starts_with_default_config() {
 #[tokio::test]
 async fn test_actor_starts_with_custom_config() {
     let config = AttentionConfig {
-        min_focus_duration: Duration::milliseconds(500),
+        min_focus_duration: SignedDuration::from_millis(500),
         forget_threshold: 0.3,
         connection_boost: 2.0,
     };
@@ -277,7 +277,7 @@ fn test_state_starts_with_default_config() {
 #[test]
 fn test_state_with_custom_config() {
     let config = AttentionConfig {
-        min_focus_duration: Duration::milliseconds(500),
+        min_focus_duration: SignedDuration::from_millis(500),
         forget_threshold: 0.3,
         connection_boost: 2.0,
     };
@@ -324,7 +324,7 @@ fn test_state_update_window_salience_with_connection_boost() {
 #[test]
 fn test_state_connection_boost_calculation() {
     let config = AttentionConfig {
-        min_focus_duration: Duration::milliseconds(100),
+        min_focus_duration: SignedDuration::from_millis(100),
         forget_threshold: 0.1,
         connection_boost: 2.0,
     };
@@ -414,7 +414,7 @@ fn test_state_select_winner_respects_threshold() {
 #[test]
 fn test_state_select_winner_filters_low_salience() {
     let config = AttentionConfig {
-        min_focus_duration: Duration::milliseconds(100),
+        min_focus_duration: SignedDuration::from_millis(100),
         forget_threshold: 0.5, // Higher threshold
         connection_boost: 1.5,
     };
@@ -662,7 +662,9 @@ fn test_state_can_shift_focus_with_duration() {
     assert!(!state.can_shift_focus(), "Cannot shift immediately");
 
     // Update duration to meet minimum
-    state.focus.update_duration(Duration::milliseconds(100));
+    state
+        .focus
+        .update_duration(SignedDuration::from_millis(100));
     assert!(state.can_shift_focus(), "Can shift after min duration");
 }
 
@@ -689,7 +691,9 @@ fn test_multiple_cycles_with_changing_salience() {
     state.update_window_salience(window2, 0.9, 0.3);
 
     // Update focus duration to allow shift
-    state.focus.update_duration(Duration::milliseconds(100));
+    state
+        .focus
+        .update_duration(SignedDuration::from_millis(100));
 
     let response = state.cycle();
     match response {
@@ -705,7 +709,7 @@ fn test_multiple_cycles_with_changing_salience() {
 fn test_attention_config_default() {
     let config = AttentionConfig::default();
 
-    assert_eq!(config.min_focus_duration, Duration::milliseconds(100));
+    assert_eq!(config.min_focus_duration, SignedDuration::from_millis(100));
     assert_eq!(config.forget_threshold, 0.1);
     assert_eq!(config.connection_boost, 1.5);
 }
@@ -722,7 +726,9 @@ fn test_state_cycle_same_window_wins_again() {
     assert_eq!(state.focus.focused_window(), Some(window_id));
 
     // Update focus duration so we can shift
-    state.focus.update_duration(Duration::milliseconds(100));
+    state
+        .focus
+        .update_duration(SignedDuration::from_millis(100));
 
     // Run another cycle - same window should win again
     // This tests the inner if condition: self.focus.focused_window() != Some(window_id)
@@ -795,7 +801,7 @@ fn test_state_cycle_updates_focus_duration_when_focused() {
     assert!(state.focus.focus_duration > initial_duration);
     assert_eq!(
         state.focus.focus_duration,
-        initial_duration + Duration::milliseconds(1)
+        initial_duration + SignedDuration::from_millis(1)
     );
 }
 
