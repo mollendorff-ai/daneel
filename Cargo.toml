@@ -63,8 +63,9 @@ http = "1"
 
 # Text Embeddings (Phase 2 - Forward-only embeddings for Law Crystal analysis)
 fastembed = "5"
-linfa = { version = "0.8.1", features = ["serde"] }
-linfa-clustering = "0.8.1"
+linfa = { version = "0.9.0", features = ["serde"] }
+linfa-clustering = "0.9.0"
+# Stays on 0.16 until linfa moves: its arrays are passed straight to linfa.
 ndarray = "0.16"
 
 [dev-dependencies]
