@@ -4,7 +4,7 @@ Rules for any AI assistant or tool working in this repo. They apply to every too
 
 1. **No over-claiming.** No claim in docs, comments or metadata goes beyond what the code and the assessment support. Ideas are stated as hypotheses. Mark anything you could not verify as unverified.
 2. **Branch and pull request.** Work on a branch and open a pull request. Never push to main.
-3. **Merges are automated (from 2026-12-24).** By the owner's request and with no supervision from them, a crew pull request merges when its checks are green, rule changes included. A release follows the repo's own steps the same way, with no yes from the owner.
+3. **Merges on green.** A crew pull request merges when its checks are green, without asking LC each time. Pull requests that change these rules (`AGENTS.md`, `CLAUDE.md`, `docs/SESSIONS.md`, `docs/The-Oak.md`) and releases still wait for LC's yes.
 4. **Leave GitHub settings alone.** Don't change the repo description, topics or any setting. Propose changes in the pull request text.
 5. **No family names.** No family names anywhere in the repo.
 6. **Docs before code.** Where LC asks for research or design, write docs only. Write no implementation code until LC has reviewed the design.
