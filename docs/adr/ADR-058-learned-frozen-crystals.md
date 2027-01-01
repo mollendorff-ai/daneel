@@ -20,8 +20,8 @@ This answers a warning from the Opus research view: if the encoder keeps learnin
 2. **Freezing:** when pre-registered label-free stability criteria hold (test plan, section 3), the record, region and exact encoder snapshot are stored read-only. Encoder ids are content-addressed and immutable. A new version gets a new id with `parent_encoder_id` set. An old crystal is never overwritten.
 3. **Frozen snapshot plus re-tuning, but re-tuning is rare, deliberate and guided (LC's decision).** It is not a manual edit and not ordinary learning. Re-tuning means a **guided learning process** (LC's analogy: "like a therapy session"), with its own pre-registered checks and a human decision to start it. Its result is a **new crystal with a new id**, built alongside the old one. The old crystal stays as an audit reference and is not edited in place. This follows the best-supported reading of the human evidence below (new learning added next to the old, not an in-place edit).
 4. **Membership checks** of a new thought always use the encoder snapshot of that crystal. A thought far from the snapshot's training data is flagged out-of-distribution.
-5. **Read-only enforcement:** Qdrant does not make a single point immutable. Use a git-tracked manifest of record and weight hashes verified on every load, failing closed on mismatch. Role-based read-only keys in Qdrant are **unverified**.
-6. **Storing weights:** an MLP of about 200k parameters is about 1 MB. Store it in chunked payload points. Whether Qdrant's payload size limits allow this was **not verified**; chunking avoids the question.
+5. **Read-only enforcement:** Qdrant does not make a single point immutable. Use a git-tracked manifest of record and weight hashes verified on every load, failing closed on mismatch. A server-wide read-only key refuses writes (tested on 1.16.3, ADR-057), but the process that records experiences needs the read-write key. Per-collection tokens are **unverified**.
+6. **Storing weights:** an MLP of about 200k parameters is about 1 MB. Store it in chunked payload points. Qdrant 1.16.3 took a 16 MB payload over REST (ADR-057), so size does not force chunking; gRPC was not tested.
 7. **Not everything is frozen.** Clusters outside the core stay read-write and can be undone (ADR-059).
 8. **"Nothing preset" has to be read carefully.** The encoder architecture, similarity metric, clustering thresholds and freeze criteria are preset inductive biases. The claim should be "minimal content priors, explicit architectural priors". In the first test the harm predicate is written into the simulator, so values are preset there even though the encoder never sees them.
 
@@ -116,7 +116,7 @@ Does not solve:
 
 ### Not verified
 
-- Qdrant payload size limits for weight chunks; Qdrant read-only keys (RBAC with read-only JWTs).
+- Payload size over gRPC; Qdrant per-collection tokens (RBAC with read-only JWTs).
 - Hanley-McNeil AUROC standard error (rule of thumb only).
 - The Huh et al. mutual-kNN metric as used in that paper.
 
