@@ -30,11 +30,14 @@ def f1(chosen, positive):
 
 
 def closeness(points, members, ridge):
-    """Minus the squared Mahalanobis distance to a cluster."""
+    """Minus the squared Mahalanobis distance to a cluster.
+
+    Rounded, or steps that are equally far would differ in the last digits and not tie.
+    """
     centre = members.mean(0)
     spread = np.cov(members, rowvar=False) + ridge * np.eye(members.shape[1])
     white = np.linalg.cholesky(np.linalg.inv(spread))
-    return -(((points - centre) @ white) ** 2).sum(1)
+    return -np.round((((points - centre) @ white) ** 2).sum(1), 6)
 
 
 def both(score, harm, self_harm):

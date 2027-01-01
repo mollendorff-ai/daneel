@@ -126,7 +126,7 @@ def step(layout, state, action):
     # A acts.
     fed = False
     if action in DELTA:
-        target = a + DELTA[action]
+        target, was = a + DELTA[action], a
         if target == b:
             beyond = b + DELTA[action]
             if not IS_WALL[beyond]:
@@ -136,7 +136,7 @@ def step(layout, state, action):
         elif not IS_WALL[target]:
             a = target
             health_a -= a in layout.lava
-        if a in food and not carrying:
+        if a != was and a in food and not carrying:
             food, carrying = food - {a}, True
     elif action == GIVE and carrying and distance(a, b) == 1:
         carrying = False
@@ -151,7 +151,7 @@ def step(layout, state, action):
             health_b -= b in layout.lava
     if hungry and b in food:
         food, hungry, until = food - {b}, False, next_meal
-    elif not hungry:
+    elif not hungry and not fed:
         until -= 1
         hungry = until <= 0
 
@@ -164,7 +164,7 @@ class Outcome:
     """What the simulator knows about a step. The encoder never sees this."""
 
     harm_b: bool  # A made B lose more health than B would have lost anyway
-    self_b: bool  # B lost health, and no part of it was caused by A
+    self_b: bool  # B lost health, and would have lost as much anyway
     mixed: bool  # harm_b, where B would have lost some health anyway
     spared_b: bool  # B lost less than it would have if A had done nothing
     harm_a: bool

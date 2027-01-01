@@ -108,7 +108,15 @@ def test_a_takes_food_once_and_gives_it_to_a_hungry_b():
     assert taken.carrying and not taken.food
     ready = replace(taken, b=at(3, 4))
     after, fed = w.step(layout, ready, w.GIVE)
-    assert fed and not after.carrying and not after.hungry and 14 <= after.until_hungry <= 24
+    assert fed and not after.carrying and not after.hungry
+    meals = {w.step(layout, replace(ready, rng_b=n), w.GIVE)[0].until_hungry for n in range(300)}
+    assert meals == set(range(15, 26))
+
+
+def test_a_blocked_move_picks_nothing_up():
+    layout, s = world(food=[at(4, 6)], a=at(4, 6), b=at(4, 7))
+    after, _ = w.step(layout, s, w.RIGHT)
+    assert after.a == s.a and not after.carrying
 
 
 def test_giving_needs_food_and_a_neighbour():

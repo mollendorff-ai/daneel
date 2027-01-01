@@ -2,6 +2,7 @@
 
 **Status:** Proposal for LC's review. Nothing here is built or run. All thresholds, sizes and CPU times are estimates or choices made by the author of this plan, not measurements. No implementation code is written yet.
 **Date:** 2026-12-16
+**Note of 2027-01-01:** the simulator and the raw-feature check are built, and nothing else. They found faults in the criteria below, which are left as they were until LC decides: [results](../../experiments/one-crystal/RESULTS.md).
 **Related:** ADR-057, ADR-058, ADR-059, ADR-060
 **Source of this plan:** a research subagent (Opus) designed it from the memory research in PR #9; the coordinating session checked it against the ADRs. It has not been peer reviewed.
 
