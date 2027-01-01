@@ -109,6 +109,14 @@ Do thoughts cluster around "Law Crystals" in embedding space? Tight clustering =
 - Alignment scores computable by external researchers
 - See [ADR-038](docs/adr/ADR-038-phase2-stimuli-research.md)
 
+**The picture behind the crystals: a gravity well**
+
+LC pictures a crystal as a gravity well in the vector space: a dense, frozen region that nearby thoughts are pulled toward.
+
+- It is a metaphor and a hypothesis. No rule for the pull is defined or tested ([ADR-059](docs/adr/ADR-059-anchor-pull-and-audit-grow-cycles.md)). The closest mainstream idea is an attractor basin ([ADR-060](docs/adr/ADR-060-tmi-mapping-to-mainstream-research.md)).
+- The first test asks only whether such a region forms by itself, around harm, in a small gridworld ([test plan](docs/research/one-crystal-gridworld-test-plan.md)). It does not test the pull.
+- So far it has not formed. On 2027-01-01 the first encoder was found to group what it sees by room, and not by what happens ([results](experiments/one-crystal/RESULTS.md), [ADR-061](docs/adr/ADR-061-crystal-encoder-must-learn-events.md)).
+
 ---
 
 ## Quick Links
