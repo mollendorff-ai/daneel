@@ -269,12 +269,12 @@ crystal_research:
       title: "Check deployed Qdrant version"
       status: pending
       description: |
-        Repo check done 2026-12-16: macOS Makefile pins Qdrant 1.16.3; compose.yaml uses
-        qdrant/qdrant:latest (unpinned); qdrant-client 1.16.0 in Cargo.lock.
-        has_vector needs 1.13+ (available). Adding a named vector to an existing
-        collection needs 1.18+ (NOT available at 1.16.3), so create named vectors up front.
-        TODO: pin the compose image; confirm the client exposes has_vector; confirm
-        payload-only collections; check payload size limits for weight chunks and read-only keys.
+        Repo: macOS Makefile pins Qdrant 1.16.3; CI runs 1.16.2; compose.yaml uses
+        qdrant/qdrant:latest (unpinned); qdrant-client 1.21.0 in Cargo.lock.
+        Checked 2027-01-01 on 1.16.3 (ADR-057): payload-only collections, has_vector,
+        large payloads and the read-only key. Adding a named vector to an existing
+        collection is refused, so create named vectors up front.
+        TODO: pin the compose image (waits on LC).
 
     - id: "CRYSTAL-3"
       title: "Gridworld simulator with counterfactual labels"

@@ -34,13 +34,31 @@ Checked in the repo on 2026-12-16:
 Consequences:
 - The `has_vector` filter (**v1.13.0**) and named vectors are available.
 - Adding a named vector to an **existing** collection is documented as **v1.18.0 or later**, so it is **not available at 1.16.3**. Do not depend on adding a `lang` vector to old points later. Either create every named vector up front (points may omit vectors, so unused ones cost nothing per point) or use separate collections.
-- Whether `qdrant-client` 1.16.0 exposes the `has_vector` condition was **not checked**.
+- `qdrant-client` exposes the `has_vector` condition (checked 2027-01-01, see below).
 - `:latest` in compose means a Docker deployment could run a different version than the native one. Pin it before the build starts.
+
+### Checked on 2027-01-01
+
+The lock file now has `qdrant-client` **1.21.0**. Tested on the `qdrant/qdrant:v1.16.3` Docker image on Linux, **over REST**; gRPC (which the app uses) and the native macOS binary were not tested.
+
+| Question | Result |
+|---|---|
+| Collection with no vectors (`"vectors": {}`) | Allowed, and points with an empty vector are accepted |
+| Points that lack one of the named vectors | Accepted; a `has_vector` filter returned only the point that had it |
+| Adding a named vector to an existing collection | Refused |
+| A 16 MB string in one payload | Stored and read back at full length |
+| Request size | 31 MB accepted, 33 MB refused (`max_request_size_mb: 32` in the image's config) |
+| `read_only_api_key` | Can read; writing points and deleting the collection return 403 |
+| `has_vector` in the client | `Condition::has_vector` exists in 1.21.0 |
+
+Two things follow:
+- The read-only key applies to the whole server. A process that writes new experiences needs the read-write key, so the key does not protect a crystal from that process. The hash manifest stays the enforcement. Per-collection tokens were not tested.
+- The client accepts a server at most one minor version away. Against 1.16 it prints a warning and connects anyway. CI runs 1.16.2.
 
 **Recommended layout (a design proposal):** separate collections, matching "two linked records":
 - `experience`: named vectors per encoder version, created up front; raw observation, action, tick, episode id, `prev_id`, `next_id` and the encoder version in the payload.
 - `meaning`: text vector (bge-base) plus label, law id and notes.
-- `links`: one point per link (payload only; a dummy vector or none, **not verified** whether Qdrant 1.16 allows vector-less collections). Payload: `exp_id`, `meaning_id`, `weight`, `count`, `method`, `created_at`, `updated_at`. Many-to-many falls out because each link is its own point, and "all meanings of this experience" is a payload filter.
+- `links`: one point per link (payload only; no vector; Qdrant 1.16.3 allows vector-less collections, see below). Payload: `exp_id`, `meaning_id`, `weight`, `count`, `method`, `created_at`, `updated_at`. Many-to-many falls out because each link is its own point, and "all meanings of this experience" is a payload filter.
 
 The alternative of named vectors on one point (adding `lang` later) stays documented but needs Qdrant 1.18+ to add the vector to existing points. Raw data in SQLite or Parquet with Qdrant only as an index remains an option.
 
@@ -89,5 +107,5 @@ The alternative of named vectors on one point (adding `lang` later) stays docume
 ## Open questions
 
 - Answered by LC (2026-12-16): two linked records (experience and meaning); links many-to-many and weighted.
-- Answered by checking the repo: native macOS deployment pins Qdrant 1.16.3; compose is unpinned (`latest`); client crate 1.16.0. The layout above is sized to that.
-- Still open: pin the compose image; confirm `qdrant-client` 1.16.0 exposes the `has_vector` condition; confirm whether a payload-only collection (no vector) is allowed at 1.16; how link weights are updated (rule and decay).
+- Answered by checking the repo: native macOS deployment pins Qdrant 1.16.3; compose is unpinned (`latest`); client crate 1.21.0 (2027-01-01). The layout above is sized to that.
+- Still open: pin the compose image; how link weights are updated (rule and decay).
