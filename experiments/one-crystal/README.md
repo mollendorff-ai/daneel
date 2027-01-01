@@ -59,4 +59,5 @@ uv run python generate.py test data 600
 uv run python cluster.py data clusters.npz   # the hashes must match clusters.sha256.txt
 uv run python judge.py data clusters.npz
 uv run python after.py data clusters.npz     # thought of after the results
+uv run python controls.py data               # rules that know nothing of harm
 ```

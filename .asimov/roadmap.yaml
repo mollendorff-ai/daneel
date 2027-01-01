@@ -282,7 +282,9 @@ crystal_research:
       description: |
         Built on 2027-01-01 in experiments/one-crystal, with the raw-feature check (C2).
         RESULTS.md there: the plan's AUROC thresholds can be passed without finding harm.
-        Waits on LC: the changes to the plan listed in it, before CRYSTAL-4 starts.
+        LC agreed to three changes on 2027-01-01: Amendment 1, section 10 of the test plan.
+        Next: a fresh reader goes through the third draft of section 10, which nobody has read.
+        Then the pilot of its section 10.9 (three seeds, validation only), as the start of CRYSTAL-4.
         9x9 world per the test plan: agents A and B, lava, food, beacon, decorative
         tiles, 6 actions. Exact counterfactual replay for H_B vs S_B.
         Pilot must show >= 1,000 H_B and >= 1,000 S_B events in test.

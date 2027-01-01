@@ -36,6 +36,8 @@ Clusters are picked by AUROC against everything. The last column was thought of 
 
 ## What to change in the plan, for LC to decide
 
+LC agreed to 1, 2 and 6 on 2027-01-01. [Amendment 1](../../docs/research/one-crystal-gridworld-test-plan.md#10-amendment-1-2027-01-01) of the plan carries them out, and proposes answers to the others.
+
 1. **Add a contrast:** H_B against harmless pushes. Without it, a push detector passes P3.
 2. **One cluster must pass everything,** F1 included.
 3. **P4 should not rest on AUROC.** C2 is near 0.87, so a margin of 0.10 asks for about 0.97, and the hand-written rule that is close to an oracle has 0.974.
