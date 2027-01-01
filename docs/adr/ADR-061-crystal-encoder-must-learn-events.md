@@ -1,6 +1,6 @@
 # ADR-061: The crystal encoder must learn the event, not the room
 
-**Status:** Accepted for the trial below. LC said on 2027-01-01 to repair the training and to record the findings. The list of recipes, the limits and every number here are choices of this ADR's author, made before any of the recipes was tried.
+**Status:** Tried on 2027-01-01: no recipe passed (Outcome, at the end). Accepted for the trial below. LC said on 2027-01-01 to repair the training and to record the findings. The list of recipes, the limits and every number here are choices of this ADR's author, made before any of the recipes was tried.
 **Date:** 2027-01-01
 **Deciders:** LC
 **Related:** ADR-058; `docs/research/one-crystal-gridworld-test-plan.md` (sections 2 and 10.3); `experiments/one-crystal/RESULTS.md` (second check)
@@ -80,5 +80,11 @@ Measured on steps in which something changed: 40,000 of train and 20,000 of vali
 
 - `experiments/one-crystal/recipes.py` trains and measures the list. Its output goes to `RESULTS.md`, and the outcome is added to this ADR with its date.
 - The eleven points of the second check, and the question of whether one cluster can hold harm in all four directions of a push, stay open for the fourth draft. The second is LC's to decide.
+
+## Outcome (2027-01-01)
+
+**No recipe passed.** The best mean R2 was 0.22 and the best kind share 0.07, against 0.5 for each. R0 failed, an untrained encoder and the raw change failed, and a made-up effect vector passed, so the limits worked as meant. The numbers are in [RESULTS.md](../../experiments/one-crystal/RESULTS.md#third-check-no-recipe-of-the-closed-list-learns-the-kind-of-event).
+
+By decision 4 this goes to LC, and the pilot keeps waiting. The hypothesis that the results give, untested: the fully connected encoder has no reason to treat the same event alike in two places, so the next thing to try would be the shape of the encoder, and not one more loss.
 
 Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session. LC, the maintainer, agreed to the repair and asked for this record.
