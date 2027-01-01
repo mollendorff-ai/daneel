@@ -58,3 +58,21 @@ jobs:
         run: cargo test -- --ignored
         env:
           QDRANT_URL: http://localhost:6334
+
+  one-crystal:
+    name: one-crystal experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/one-crystal
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint and test
+        run: |
+          pipx install uv
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked pytest
