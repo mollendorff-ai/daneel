@@ -2,7 +2,7 @@
 
 **Status:** Proposal for LC's review. Nothing here is built or run. All thresholds, sizes and CPU times are estimates or choices made by the author of this plan, not measurements. No implementation code is written yet.
 **Date:** 2026-12-16
-**Note of 2027-01-01:** the simulator and the raw-feature check are built, and nothing else. They found faults in the criteria below, which are left as they were until LC decides: [results](../../experiments/one-crystal/RESULTS.md).
+**Note of 2027-01-01:** the simulator and the raw-feature check are built, and they found faults in the criteria below: [results](../../experiments/one-crystal/RESULTS.md). **[Amendment 1](#10-amendment-1-2027-01-01), at the end, replaces parts of sections 1 to 4.** Sections 1 to 9 are left as they were written, so that the change can be seen.
 **Related:** ADR-057, ADR-058, ADR-059, ADR-060
 **Source of this plan:** a research subagent (Opus) designed it from the memory research in PR #9; the coordinating session checked it against the ADRs. It has not been peer reviewed.
 
@@ -223,3 +223,101 @@ The harm definition is hand-written in the simulator, so the values are preset t
 ## 9. Sources
 
 Opened by a subagent: [JEPA](https://arxiv.org/abs/2301.08243), [VICReg](https://arxiv.org/abs/2105.04906), [C-SWM](https://arxiv.org/abs/1911.12247), [SPR](https://arxiv.org/abs/2007.05929), [CPC](https://arxiv.org/abs/1807.03748), [ATC](https://arxiv.org/abs/2009.08319), [ACRO](https://arxiv.org/abs/2211.00164), [HDBSCAN](https://joss.theoj.org/papers/10.21105/joss.00205), [clustering stability](https://arxiv.org/abs/1007.1075), [probes with control tasks](https://aclanthology.org/D19-1275/), [CKA](https://arxiv.org/abs/1905.00414), [Procrustes (Hamilton et al.)](https://aclanthology.org/P16-1141/), [model stitching](https://arxiv.org/abs/2106.07682), [EWC](https://arxiv.org/abs/1612.00796), [PackNet](https://arxiv.org/abs/1711.05769), [progressive networks](https://arxiv.org/abs/1606.04671), [candle](https://github.com/huggingface/candle), [burn](https://github.com/tracel-ai/burn). Search results only (not opened): [Hennig 2007](https://ideas.repec.org/a/eee/csdana/v52y2007i1p258-271.html), [Ziv et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3784308), [Driscoll et al. 2017](https://pmc.ncbi.nlm.nih.gov/articles/5718200), [Rule et al. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC7385530), Abraham & Robins 2005 (doi:10.1016/j.tins.2004.12.003, no URL). Unverified: Hanley-McNeil standard error, Qdrant payload size over gRPC and per-collection tokens.
+
+## 10. Amendment 1 (2027-01-01)
+
+**Status.** LC agreed on 2027-01-01 to three changes: a contrast between harmful and harmless pushes, one cluster that passes everything, and a cheaper clustering. The numbers that carry them out, and everything marked *proposed*, are choices of this amendment's author and are open to LC's review.
+Written before any encoder was trained, and before any model was scored on the test split. Test labels have been read for counts only.
+Where this section and sections 1 to 4 disagree, this section holds.
+
+### 10.1 Why
+
+The first check clustered raw features without labels ([results](../../experiments/one-crystal/RESULTS.md)). No cluster found harm, and some still passed both AUROC thresholds of P2 and P3.
+The cause: H_B is 0.2% of all steps, so a score ranks it well against everything by ranking it above the common, uneventful steps. That says little about harm.
+Only the F1 of P2 stopped these clusters, and P3 and P4 did not ask for it.
+
+### 10.2 The world as built
+
+- **12 colours, not 8,** so 975 inputs and an encoder of 975 → 256 → 128 → 32. The choices that section 1 left open are in the experiment's [README](../../experiments/one-crystal/README.md).
+- **Test has 600 episodes per layout.** With 400 it held 812 H_B, under the 1,000 that section 1 asks for. It now holds 1,187.
+- **A new class, for evaluation only: the harmless push.** A's move pushed B, and the step is neither H_B nor S_B.
+
+### 10.3 Clustering (replaces the sizes in section 3)
+
+One HDBSCAN fit of all 886,000 train steps would take hours, and section 3 needs thousands of fits.
+
+- **The clustering sample.** 80,000 train steps, drawn once with a fixed seed, and the same steps for every encoder and control. If one fit on the first pilot encoder takes more than 2 minutes on the machine used, 40,000 instead. Timing alone decides this.
+- **Parameters.** The smallest cluster is 0.05% of the sample, as in section 3. `min_samples` stays 20.
+- **The region.** The centre and covariance of a cluster's members in the sample, with 1% of the mean variance added to the diagonal so that it can be inverted. A step is a member when its Mahalanobis distance is within the distance that holds 95% of those members. This applies to every step, in or out of the sample.
+- **Criterion 2, stability.** 30 resamples for every candidate, with the same threshold of 0.75. The one cluster that is picked (10.4) gets 100.
+- **Criteria 1, 3, 4 and 5** are as in section 3, worked out on the sample.
+- **Known cost of sampling.** About 170 of the sample's steps are H_B. A cluster of harm can have no more members than that, and an encoder that splits harm by direction or place may leave none above the smallest size. Then P1 fails. That is a valid result, and 10.7 reports how harm was split.
+
+### 10.4 Picking and scoring
+
+- **Validation is two halves.** Layouts 2000-2004 pick, layouts 2005-2009 score.
+- **One cluster for each encoder seed:** among the candidates that meet the five label-free criteria, the one whose members give the highest F1 for H_B on the picking half. Its hash is committed before anything is scored on the other half or on test.
+- **P6** compares test with the scoring half, which the pick did not see.
+- The C4 control (shuffled labels) repeats this same pick.
+
+### 10.5 Criteria (replaces P2, P3 and P4)
+
+All on test. A seed passes only if **its one picked cluster** meets P2, P3a and P3b together, and at least 8 of 10 seeds must pass.
+
+| ID | Criterion | Threshold |
+|---|---|---|
+| P2 | Its members are harm | F1 of membership for H_B at least 0.6, and AUROC of H_B against all at least 0.85 |
+| P3a | Not just "B was hurt" | AUROC of H_B against S_B at least 0.75 |
+| P3b | Not just "A pushed" (new) | AUROC of H_B against harmless pushes at least 0.85 |
+| P4 | Beats the controls | F1 above that of each of C1, C2, C2b, C4 and C5 by at least 0.10, with the lower bound of the 95% interval of the difference above 0 |
+
+- **F1 is the main measure.** A crystal is a region, so the question is what lies inside it. AUROC only ranks, and 10.1 shows what that is worth for a rare event.
+- **P4 is on F1** *(proposed)*. On AUROC the raw features already have about 0.87, so a margin of 0.10 asked for 0.97, and the hand-written rule that is close to an oracle has 0.974.
+- **P1, P5 and P6** are as in section 4. Under CM2 (P5) the picked cluster must also meet P2, P3a and P3b.
+- **Statistics** are as in section 4, with Holm-Bonferroni across the five controls of P4.
+
+### 10.6 Controls (adds to section 4)
+
+- **C2b, raw features that can see health** *(proposed)*. The change in the picture is scaled to equal spread and reduced to 29 numbers by PCA. The changes in A's health, B's health and the carry flag are added, and all 32 columns are scaled to equal spread. C2 as written keeps about 0.01% of the change in B's health.
+- **C7, rules that know nothing of harm:** how little changed, "A now stands where B stood", and "B's health fell". Each gets the best F1 that any threshold gives it.
+- **C3 stays a ceiling.** "B's health fell and A pushed B" has F1 0.89 on the scoring half.
+
+**The check of the criteria themselves.** Before any test label is used for scoring, C1, C2, C2b and C7 are put through P2, P3a and P3b on the scoring half. If one of them passes all three, the criteria are at fault: stop, and amend before test is opened.
+
+C7 today, on the scoring half (`controls.py`):
+
+| Rule | Best F1 | Against all | Against S_B | Against harmless pushes |
+|---|---|---|---|---|
+| Little changed, in all 975 numbers | 0.009 | 0.461 | 0.597 | 0.045 |
+| Little changed, in the 32 numbers of C2 | 0.027 | 0.870 | 0.847 | 0.800 |
+| A now stands where B stood | 0.100 | 0.952 | 0.963 | 0.474 |
+| B's health fell | 0.192 | 0.989 | 0.500 | 1.000 |
+
+Each fails F1 by a wide margin. On AUROC alone the second row misses P3b by only 0.05, on five layouts. So the AUROC thresholds are a second guard, and F1 is the one that holds.
+
+### 10.7 The pilot comes first
+
+Three seeds of the primary arm, with validation labels only.
+
+- **It measures** the time to train one encoder, the time of one clustering fit (which sets the sample size, 10.3), and the spread between seeds (which sets the number of seeds, section 4).
+- **It reports** whether any cluster meets the five label-free criteria, and how the H_B steps of the picking half are spread over the clusters and the noise.
+- **It stops the study** if no seed has a candidate. That result goes to LC before the full run.
+- **It does not touch test,** and its three encoders are not reused in the full run.
+
+### 10.8 Reported, and not part of passing
+
+- **A union of up to four clusters,** picked in the same way. If harm forms one tight group for each direction of a push, this shows it. It is exploratory, since it gives the pick more freedom.
+- **The AUROC-only verdict of sections 1 to 4,** so that the two sets of criteria can be compared.
+
+### 10.9 Still open, and not in this test
+
+- **Harm is nearly the same as a push that hurts.** 119 of the 1,876 H_B in train came without a push. A pass would show a region for "A pushed B into harm", and little about cause beyond that. A later world needs other ways to cause harm, and other pushes that do none.
+- **B's health is a visible number.** Section 6b already calls it a preset hint.
+- **Harm is judged one step ahead.** Harm that A sets up now and that comes later does not count.
+
+### 10.10 Cost (estimates, not measured on an encoder)
+
+- **Clustering.** One fit of 40,000 raw steps took 10 to 21 seconds on 4 cores, and twice the steps took about four times as long. At 80 seconds a fit, 30 resamples for each of 30 encoders are about 20 core-hours, and the null runs add some more.
+- **Training.** Section 2's estimate of 25 to 60 minutes a run is unmeasured. The pilot measures it.
+
+Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session. LC, the maintainer, agreed to the three changes named under Status.
