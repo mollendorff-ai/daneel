@@ -16,7 +16,7 @@ Older posts on this blog are partly fiction. This one is meant as plain fact.
 At 5:41 this morning a commit ([`b9778bf`](https://github.com/mollendorff-ai/daneel/commit/b9778bf)) recorded a finding from the first test of the crystal idea.
 
 - **The test.** A small network watches a nine-by-nine grid world in which one agent can help or harm another. The question is whether a cluster forms around harm, with nobody telling the network what harm is.
-- **The finding.** Before the test ran, two fresh readers looked at what the network had learned. Untrained, 0.62 to 0.65 of the variance of its embedding lay between rooms. After training, 0.82 to 0.85.
+- **The finding.** Before the test ran, two fresh readers went through the plan, and what the network had learned was measured. Untrained, 0.62 to 0.65 of the variance of its embedding lay between rooms. After training, 0.82 to 0.85.
 - **In plain words.** The network learned. What the network learned is which room this is, and little of what happens there. That is the wrong thing, and it was caught before the test ran.
 
 The numbers are in [the results, second check](https://github.com/mollendorff-ai/daneel/blob/main/experiments/one-crystal/RESULTS.md).
