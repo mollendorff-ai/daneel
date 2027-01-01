@@ -1,0 +1,9 @@
+plan-0     326 clusters, 57% noise, 738ebc64a6440ab0df40665e0f54e966fddfe64d8f746597e02ea3298956ece7
+plan-1     312 clusters, 57% noise, 586886aa3b7e568e70627a800265caa20f57eda7ed242349daf69f505d0d3acf
+plan-2     331 clusters, 57% noise, 528b1cfbc4fb3105345cfc96b2f3c6b757c7a6ad066cb35230d82835ad724b70
+even-0     301 clusters, 55% noise, dd0757b4710953be7f8bc26257ed4c8ff80682cae16fd3fa39eac75b3790d261
+even-1     291 clusters, 56% noise, 56f3d8476d0c0a1665a3788bd1e66ad20aaf536fac36fd8fa5b7aad0ac80c6ef
+even-2     304 clusters, 55% noise, aa6126e3bcfc894ce33c638298d4687afb529208343e74823166dc2260c36a86
+totals-0    54 clusters, 2% noise, 6e97357ab8e7bc11f59ab6609f8d4c71b7dea3b2eb2166f3736cd3858e096430
+totals-1    60 clusters, 2% noise, b85fb1e9e4b864a730e937ef8aac586a68452ffeb9d0194861a7deec72ed0417
+totals-2    52 clusters, 2% noise, 5e8e1b2277bf953ef6dcc1b8cd45aefa7c9798a0f7c3d3005ac0cb4767cc37c3
