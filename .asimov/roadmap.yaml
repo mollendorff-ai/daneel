@@ -369,6 +369,48 @@ crystal_research:
         world: evaluate whether she could act as the next caregiver. Unproven; no work
         starts before the scripted caregiver is tested (CRYSTAL-11, CRYSTAL-12).
 
+# =============================================================================
+# PROPOSED: Dreams and the TMI-first encoder (LC, 2027-01-01)
+# =============================================================================
+# ADR-062 (TMI first, accepted) and ADR-063 (dreams, proposed). Nothing is built.
+# =============================================================================
+
+tmi_first:
+  status: proposed
+  name: "Dreams by feeling, fading instead of deleting, and a TMI-based encoder"
+  adr: "ADR-062, ADR-063"
+
+  tasks:
+    - id: "DREAM-1"
+      title: "Correct the texts that say more than the dream code does"
+      status: pending
+      description: |
+        ADR-023 and the comments in src/actors/sleep describe pruning and priority
+        selection as working. They are not. Docs and comments only.
+
+    - id: "DREAM-2"
+      title: "Design: dreams choose and strengthen by feeling"
+      status: pending
+      description: |
+        ADR-063 points 1-3. A written design with numbers and a way to check it,
+        for LC's review before any code.
+
+    - id: "DREAM-3"
+      title: "Design: forgetting as fading into the unconscious store"
+      status: pending
+      description: |
+        ADR-063 point 4, after TMI's MUC and ME. Needs LC's answer on the nightly
+        30-day deletion and the daily reset, which delete for good.
+
+    - id: "CRYSTAL-14"
+      title: "ADR-064: a second closed list for the crystal encoder, built on TMI"
+      status: pending
+      description: |
+        LC, 2027-01-01: "let's do TMI", and the learner's own body only sets the
+        feeling. Automatic registration (feeling-weighted learning) and the memory
+        trigger (the same kind of event opens the same window). Limits beforehand,
+        a fresh reader before anything is tried, seeds from 930. Docs first.
+
 backlog:
   # Distributed Timmy - scale cognition while maintaining identity
   distributed:
