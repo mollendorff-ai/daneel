@@ -283,8 +283,7 @@ crystal_research:
         Built on 2027-01-01 in experiments/one-crystal, with the raw-feature check (C2).
         RESULTS.md there: the plan's AUROC thresholds can be passed without finding harm.
         LC agreed to three changes on 2027-01-01: Amendment 1, section 10 of the test plan.
-        Next: a fresh reader goes through the third draft of section 10, which nobody has read.
-        Then the pilot of its section 10.9 (three seeds, validation only), as the start of CRYSTAL-4.
+        Two fresh readers went through its third draft the same day. See CRYSTAL-4.
         9x9 world per the test plan: agents A and B, lava, food, beacon, decorative
         tiles, 6 actions. Exact counterfactual replay for H_B vs S_B.
         Pilot must show >= 1,000 H_B and >= 1,000 S_B events in test.
@@ -295,6 +294,9 @@ crystal_research:
       description: |
         JEPA-style latent prediction (primary), contrastive and autoencoder arms,
         10 seeds, label-free model selection. PyTorch on CPU, export safetensors.
+        Waits for LC since 2027-01-01. The recipe of section 10.3 mostly learns which layout
+        it is in, and not what happens (RESULTS.md, second check). The pilot has not started.
+        Next: LC decides how to go on, then a fourth draft, a fresh read, and the pilot.
 
     - id: "CRYSTAL-5"
       title: "Clustering, pre-registration, freeze"
