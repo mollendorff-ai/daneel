@@ -129,33 +129,78 @@ Claude Opus 5.6, after R. Daneel Olivaw, Daneel code session
 
 2027-01-01. The trial of [ADR-061](../../docs/adr/ADR-061-crystal-encoder-must-learn-events.md): four repairs of the training, two seeds each, 30 passes. No label file was opened.
 
-**Result.** None of the four passes. In every encoder the effect vector says where a step happened far more than what kind of step it was. By the ADR's rule there is no second list without LC's word.
+**Result.** None of the four passes. By the ADR's rule there is no second list without LC's word.
+
+**Corrected on 2027-01-01,** after two fresh readers and our own check of their reports ([what changed](#fourth-check-the-readers-of-the-third-check)). The headline stands. Four things in the first version were wrong: a sentence about "where, not what" that was not measured, the raw change's R2, the claim that the limits worked as meant, and the hypothesis about the encoder's shape.
 
 ## The numbers
 
 `recipes.py`, on 40,000 train steps and 20,000 validation steps in which something changed. The limits: each of the eight R2 at least 0.25, their mean at least 0.5, and at least 0.5 of the variance of e between kinds of step.
 
-| Recipe | Seeds | Least R2 | Mean R2 | Kind share of e | Clusters in 40,000 steps |
-|---|---|---|---|---|---|
-| R0, as written | 928 | -1.58 | -0.46 | 0.03 | none |
-| R1, spread on the effect | 920, 921 | 0.00, 0.00 | 0.01, 0.02 | 0.01, 0.01 | 59 and 35; largest 16% and 5% |
-| R2, R1 and A's action | 922, 923 | -0.01, -7.86 | 0.22, -1.68 | 0.07, 0.06 | 74 and 2; largest 20% and 1% |
-| R3, spread over the episode | 924, 925 | -0.27, -0.44 | -0.07, -0.10 | 0.03, 0.03 | 3 and 2; largest 77% and 95% |
-| R4, decode the change | 926, 927 | -0.01, -0.01 | 0.00, 0.01 | 0.01, 0.01 | 334 and 335; largest 0.5% |
+| Recipe | Seeds | Least R2 | Mean R2 | Kind share of e | Layout share of z | Clusters in 40,000 steps |
+|---|---|---|---|---|---|---|
+| R0, as written | 928 | -1.58 | -0.46 | 0.03 | 0.85 | none |
+| R1, spread on the effect | 920, 921 | 0.00, 0.00 | 0.01, 0.02 | 0.01, 0.01 | 0.79, 0.41 | 59 and 35; largest 16% and 5% |
+| R2, R1 and A's action | 922, 923 | -0.01, -7.86 | 0.22, -1.68 | 0.07, 0.06 | 0.41, 0.89 | 74 and 2; largest 20% and 1% |
+| R3, spread over the episode | 924, 925 | -0.27, -0.44 | -0.07, -0.10 | 0.03, 0.03 | 0.89, 0.89 | 3 and 2; largest 77% and 95% |
+| R4, decode the change | 926, 927 | -0.01, -0.01 | 0.00, 0.01 | 0.01, 0.01 | 0.29 (926) | 334 and 335; largest 0.5% |
 
-- **The limits were checked first.** An untrained encoder fails (mean R2 0.01, kind share 0.01). The raw change of the observation, which is a code of place, fails on kind share (0.01); its R2 is not usable, because its 975 columns depend on each other. A made-up effect vector, the eight numbers mixed into 32 with noise of half their spread, passes (least R2 0.34, mean 0.74, kind share 0.80). So the limits can be failed and can be passed.
-- **The one sign of life** is R2 with seed 922: a line reads A's move in rows with R2 0.82. That is the one thing its loss asks for by name. Its other seed did not train well: the spread of z grew to 9.7.
+The layout share of z was in the logs and left out of the first version. It is about 0.6 untrained. So the room is still in z after R1 (one seed), R2 (one seed) and R3 (both).
+
+- **The limits were checked first.** An untrained encoder fails (mean R2 0.01, kind share 0.01). The raw change of the observation, which is a code of place, fails on kind share (0.01). It passes the first limit: least R2 0.53, mean 0.93. The first version called its R2 "not usable". That was a rounding fault in `read_out`, which fitted 975 dependent columns in 32-bit numbers. Both readers found it and it is mended. A made-up effect vector, the eight numbers mixed into 32 with noise of half their spread, passes. The first version gave 0.34, 0.74 and 0.80 for it, from code that was not kept. `limits_check.py made-up` gives least R2 0.87 to 0.91, mean 0.92 to 0.93 and kind share 0.76 to 0.78 over ten mixes. With noise equal to the spread none of the ten passes. So the limits can be failed and can be passed, but the second is harder than it looks: see the fourth check.
+- **The one sign of life** is R2 with seed 922: a line reads A's move in rows with R2 0.82 and in columns with 0.78. That is the one thing its loss asks for by name. Its other seed, 923, ended with a spread of z of 9.7 and R2 far below zero. One reader reports that it did learn A's move on the train layouts (R2 0.63 and 0.66 there) and that its effect vector is two to three times larger on new layouts. We did not run that seed again.
 - **R4 gives the clusters of raw features** (C2 and C2b had 315 to 368): many, small, and bound to a place.
-- **A negative R2** means that a line fitted on the train layouts reads worse on other layouts than no line at all.
+- **A negative R2** means that a line fitted on the train layouts reads worse on other layouts than no line at all. One reader found that the large negative values come with an effect vector that grows on new layouts (not checked by us).
 
-## What we think it means (a hypothesis, not tested)
+## What we think it means (a hypothesis, half contradicted)
 
-The encoder is fully connected, and each cell of the grid has its own inputs. Nothing in it, and nothing in these four losses, says that a push in one corner is the same kind of thing as a push in another. Where a loss asked for a place-free reading by name (A's action, in R2), one seed gave it. So the fault may lie in the shape of the encoder more than in the loss.
+The first version said that the fault may lie in the shape of the encoder more than in the loss, because a fully connected encoder has no reason to treat a push in one corner like a push in another. **A test contradicts the first half.** The same fully connected encoder, trained so that its effect vector is the eight numbers through a fixed mix, passes both limits after one pass, on layouts it has not seen (least R2 0.56, mean 0.92, kind share 0.98; `limits_check.py oracle 960 2`). It trains on the measure itself, so it is no candidate. But it shows that this shape can hold the event when the loss names it.
 
-Two known ways to give an encoder that shape, neither tried here: weights that are shared over the cells (a convolution), and a model that moves each thing by adding a step to its code, which is what the plan's second arm does ([C-SWM](https://arxiv.org/abs/1911.12247), section 2). Either changes the encoder that sections 2 and 10.3 fix, so it is LC's to decide.
+What stays: none of the four losses names the event, and only R2 names a part of it. One reader reports that an encoder with shared weights under R1's loss reaches a mean R2 of 0.54 to 0.58 in 8 passes, with its own cautions. We did not repeat that.
+
+Whether to change the loss, the shape or both is LC's to decide. The next design starts from TMI ([ADR-062](../../docs/adr/ADR-062-tmi-first.md)).
 
 ## Who checked it
 
-The list and the limits were read, before any recipe was tried, by a fresh session that was told they are flawed. It showed that the first limit could not fail and that the second was met by the moves alone, and both were replaced (ADR-061, second draft). Nobody has read these results. Nobody from another model family has read any of it.
+The list and the limits were read, before any recipe was tried, by a fresh session that was told they are flawed. It showed that the first limit could not fail and that the second was met by the moves alone, and both were replaced (ADR-061, second draft). Two fresh sessions have since read these results: see the fourth check. Nobody from another model family has read any of it.
+
+Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session
+
+# Fourth check: the readers of the third check
+
+2027-01-01. Two fresh sessions of the writer's model family read the third check. One was told that it is wrong somewhere. The other ran the trial without seeing the outcome. Their reports are in [`readers/`](readers/), as received. This section says what the code session then checked with code of its own, `limits_check.py`, and what it did not.
+
+**Result.** The headline stands: no recipe passes. The readers were right on four points and the adversary was wrong on half of one. The second limit has to be replaced before anything else is tried.
+
+## Checked by our own runs
+
+| The readers' claim | What we found | Verdict |
+|---|---|---|
+| Three rows of the table reproduce | R0 928 and R2 922, run again for 30 passes, give the same digits | Holds, for two rows |
+| `read_out` has a rounding fault for the raw change | In 32 bits: least R2 -166,874,989,058. In 64 bits: 0.53, mean 0.93 | Holds. Mended |
+| The made-up vector check is not in the code | Nothing built it. Rebuilt, it passes, with other numbers than the first version gave | Holds. Now `limits_check.py made-up` |
+| The plain encoder passes both limits when the loss names the events | After one pass: 0.56, 0.92, 0.98 | Holds |
+| The second limit cannot be met by R1 or R2 | A perfect copy of the eight numbers, padded to 32 dimensions of equal spread, has kind share 0.22. See below | Holds for a code that adds up cells. Not shown for every code |
+| "Where far more than what" is false for R0 | Inside a layout, a table of cells explains 0.47 to 0.67 of e and the eight numbers alone 0.37 to 0.51 | Holds: most of what the table explains of R0's small e is the eight numbers. The code differs from layout to layout (over all layouts both explain 0.04) |
+| The same sentence is false for R2 seed 922 | Inside a layout, the table of cells explains 0.81 to 0.91 of e and the eight numbers 0.18 | Does not hold. The adversary's measure of place was too weak. The blind reader's figures reproduce |
+
+- **The second limit.** R1 and R2 ask for a spread of 1 in all 32 dimensions of e. If z adds up a code for A's cell, one for B's cell, the healths, carrying and the beacon, then exactly 8 directions of e lie between kinds of step (seven at 1.00, one at 0.75, the next at 0.05). The best kind share of 32 directions of equal spread is then 0.254, under the limit of 0.5 (`limits_check.py ceiling`). A code in which A's and B's cells act together is outside this argument, and we did not check one. For R4 the adversary argues the same from the raw change. We did not check that.
+- **Where against what** (`limits_check.py place`, first three train layouts, fitted on half the episodes and measured on the other half). The table of cells is what e would be if z added up one code for each cell. The eight numbers are a line of that table, so the gap between the two is place without a common direction. An untrained encoder: 0.90 to 0.93 against 0.03 to 0.04. The encoder that was trained on the measure: 0.99 against 0.97 to 0.99.
+- **What it means for the sentence.** It was not measured when it was written. It is true for R2 seed 922 and false for R0. For R1, R3 and R4 we have only the readers' figures, which agree with it.
+
+## Not checked by us
+
+- R2 seed 923 on new layouts, the ceiling of the beacon's R2 near 0.6, the encoder with shared weights, and that a small network reads R4 where a line does not. All are in `readers/ADVERSARY.md`.
+- The fifteen differences between the code and the ADR in `readers/BLIND.md`. Two could matter: the prediction error is a mean over the 32 numbers where the ADR does not say mean or sum, and the plan's collapse rule is not applied (R4 seed 926 has a least spread of z of 0.03).
+
+## What has to change before the next try
+
+1. **Replace the second limit.** The adversary suggests counting the directions of e that lie between kinds after whitening. To be set beforehand in the next design (ADR-064).
+2. **Measure place directly** in every trial, with `limits_check.py place` or better.
+3. **Run a known-bad and a made-up good encoder through every limit first,** from code that is kept.
+
+## Who checked it
+
+The two readers and the code session are all Claude sessions. Nobody from another model family has read any of it.
 
 Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session

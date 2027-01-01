@@ -62,4 +62,5 @@ uv run python after.py data clusters.npz     # thought of after the results
 uv run python controls.py data               # rules that know nothing of harm
 uv run --with torch python layout_share.py data 912 30   # the second check, 6 minutes more
 uv run --with torch python recipes.py data R1 920 30     # the third check: one recipe of ADR-061, 10 minutes
+uv run --with torch python limits_check.py data made-up   # the fourth check: the limits themselves (also: ceiling, oracle, place)
 ```

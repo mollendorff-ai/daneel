@@ -1,8 +1,9 @@
 """Try one recipe of ADR-061, and measure whether its encoder holds the event or the room.
 
-    uv run --with torch python recipes.py DATA_DIR RECIPE SEED PASSES
+    uv run --with torch python recipes.py DATA_DIR RECIPE SEED PASSES [KEEP.pt]
 
 RECIPE is R0 to R4, or raw. PASSES 0 gives an untrained encoder. Reads observations of train and validation, and no labels.
+With a fifth argument the encoder is saved there, for `limits_check.py place`.
 Use seeds from 920 on: 0 to 9 and 100 to 102 are kept for the test itself.
 """
 
@@ -46,6 +47,8 @@ def seen_to_change(data, rows):
 
 def read_out(e_fit, y_fit, e_new, y_new):
     """R2 of a line from e to each column of y, fitted on one set of steps and measured on another."""
+    # In 64 bits: the 975 raw columns depend on each other, and 32 bits gave a meaningless fit.
+    e_fit, e_new = e_fit.astype(np.float64), e_new.astype(np.float64)
     centre, level = e_fit.mean(0), y_fit.mean(0)
     line = np.linalg.lstsq(e_fit - centre, y_fit - level, rcond=None)[0]
     miss = ((y_new - level - (e_new - centre) @ line) ** 2).sum(0)
@@ -176,6 +179,8 @@ if __name__ == "__main__":
         print(f"RESULT raw {'passes' if passes_limits(values) else 'fails'} | {show(values)}")
         sys.exit()
     encoder = train_one(recipe, seed, passes, train, report)
+    if len(sys.argv) > 5:
+        torch.save(encoder.state_dict(), sys.argv[5])
     values, e = report(encoder)
     found = HDBSCAN(min_cluster_size=PROBE // 2000, min_samples=20, copy=True).fit_predict(e)
     sizes = np.bincount(found[found >= 0], minlength=1)
