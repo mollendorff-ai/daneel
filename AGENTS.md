@@ -9,6 +9,7 @@ Rules for any AI assistant or tool working in this repo. They apply to every too
 5. **No family names.** No family names anywhere in the repo.
 6. **Docs before code.** Where LC asks for research or design, write docs only. Write no implementation code until LC has reviewed the design.
 7. **Say the result first.** Open every report with the result in plain words. LC may hear it read aloud.
+8. **TMI first.** When a design question is open, look first at what TMI says about it (`docs/adr/ADR-062-tmi-first.md`). Write down what you found and how you checked it, and treat it as a hypothesis to test. This does not loosen rule 1.
 
 ## Crew name (2026-12-20)
 
