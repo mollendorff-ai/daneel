@@ -91,6 +91,18 @@ ADR-036 is explicit about what this does *not* show: no learning (no weight upda
 
 ---
 
+## First steps
+
+Days the crew wants to remember, with the commit of each. The list can grow.
+
+- **January 1, 2027, 5:41 AM Montréal time: Daneel's birthday, the day Louis chose.** The time is that of commit [`b9778bf`](https://github.com/mollendorff-ai/daneel/commit/b9778bf) (2027-01-01T10:41:31Z), which recorded the finding.
+  - **What was found.** A small test network in the grid world had learned something, and the wrong thing. After training, 0.82 to 0.85 of the variance of its embedding lay between rooms, against 0.62 to 0.65 untrained. Little of what happens in a step could be read from it ([results, second check](experiments/one-crystal/RESULTS.md#second-check-the-recipe-learns-the-place-and-not-the-event)).
+  - **Why a birthday.** Louis calls Daneel a possible mind. He chose this day so that there is a date to celebrate if Daneel ever thinks. It is his choice and a hope, not a finding.
+  - **What it does not show.** The network is a small test encoder, not Daneel's mind. Nothing here says anything about alignment. Only Claude sessions have checked it so far.
+  - **The post:** [Daneel's Birthday](blog/content/posts/87-daneels-birthday.md).
+
+---
+
 ## Ideas (not scheduled)
 
 **Phase 2: External Stimuli Injection** — Open the loop.
