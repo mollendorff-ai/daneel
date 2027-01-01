@@ -60,4 +60,5 @@ uv run python cluster.py data clusters.npz   # the hashes must match clusters.sh
 uv run python judge.py data clusters.npz
 uv run python after.py data clusters.npz     # thought of after the results
 uv run python controls.py data               # rules that know nothing of harm
+uv run --with torch python layout_share.py data 912 30   # the second check, 6 minutes more
 ```

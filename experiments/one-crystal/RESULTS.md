@@ -63,3 +63,64 @@ Two fresh sessions of the same model family as the writer, on 2027-01-01. Nobody
 The clusters were first fixed in commit `42df7ec`, before any was scored. The ones here come from the same code on the repaired world, so they were made after the first scores were known.
 
 Claude Opus 5.6, after R. Daneel Olivaw, Daneel code session
+
+# Second check: the recipe learns the place, and not the event
+
+2027-01-01. Before the pilot, two fresh sessions read section 10 of the plan. No encoder was scored with any label, and the test split was not used.
+
+**Result.** The pilot should not run as written. Trained by the recipe of section 10.3, the encoder mostly codes which layout it is in, and little of what happens in a step. The plan's checks call it healthy. What clusters is then nearly everything at once, or nothing.
+
+## What the encoder holds
+
+Our own runs, 30 passes each, measured on 40,000 train steps. Seeds 912 and 913 come from `layout_share.py`. Seeds 910 and 911 come from a first version of it, which is not kept: the same recipe, measured on other steps.
+
+| | Untrained (4 seeds) | After 30 passes (4 seeds) |
+|---|---|---|
+| Share of the embedding's variance that lies between layouts | 0.62-0.65 | 0.82-0.85 |
+| Smallest spread of a dimension of the embedding (collapse is under 0.1) | 0.11-0.12 | 1.02-1.03 |
+| Typical spread of a dimension of the effect vector | 0.09-0.11 | 0.10-0.11 |
+| R2 of B's health, read from the embedding by a line | 0.07-0.19 | 0.09-0.10 |
+| R2 of the change in B's health, read from the effect vector by a line | 0.01-0.03 | 0.07-0.09 |
+
+- **Why.** The layout stays the same through an episode, so a code for it is easy to predict. Forty layouts are enough to fill the 32 dimensions that the loss wants filled. Such a code costs the loss almost nothing, and its effect vector is near zero.
+- **It was known.** [Sobal et al. 2022](https://arxiv.org/abs/2211.10831) show that this kind of encoder fails when something in the picture stays fixed through an episode, and that tuning did not help. They suggest remedies and test none. The plan did not cite it.
+- **One reader's own code gave the same:** 0.81 to 0.84 in three other seeds.
+- **A line is a weak reader.** A network might get more out of the same vectors. Clusters use distance, which is closer to what a line sees.
+
+## What clusters
+
+From the two readers, each with their own code. We did not repeat these.
+
+- **At the plan's sample of 80,000,** three encoders gave 2, 0 and 4 clusters. One of them held 94-97% of all steps. The small ones, of 43 to 54 steps, each lay in a single layout. At 40,000 the same three gave none.
+- **That giant cluster could pass as a crystal.** It failed only the criterion across seeds, and only because one seed had no clusters. With shorter training, the other reader had a cluster of 59-86% of the steps that looked set to pass all five. Nothing in 10.4 limits how large a cluster may be. Its F1 would stop it, but after the labels are opened.
+- **Both used fewer resamples and null fits than the plan asks for.**
+
+## A second fault, in what the test asks
+
+**One cluster may be unable to hold harm.** F1 0.6 needs a recall of 0.43. The four directions of a push hold 20-28% of H_B each in validation (489 H_B). If an encoder keeps direction apart, a perfect cluster of one direction reaches F1 0.33 to 0.43 and fails. Whether an encoder would keep them apart is not known. The union of up to four clusters is only reported (10.10).
+
+## What a fourth draft has to settle
+
+Found by the readers. Those marked * were checked again by us, by arithmetic or from the text.
+
+1. **A loss in which a code for the layout is no shortcut,** and limits set beforehand for the share of layout and the spread of the effect vector. One reader put the spread terms on the effect vector, with one seed and 3 passes: its spread rose tenfold, layout still held 0.80, and no clusters came out of 40,000 steps. So a repair may not be enough.
+2. **An upper limit on the size of a cluster,** and a pilot that stops when nothing is left under it.
+3. **A seed without clusters.** By criterion 3 as written, one such seed fails every cluster of the other two in the pilot. *
+4. **Repeated steps in a resample.** One draw gave 2 clusters with the repeats kept and none without them, so the plan must say which.
+5. **A null fit without clusters.** All Gaussian fits at 40,000 and 80,000 steps had none, and the plan does not say what depth that is. The random encoders carry the criterion alone.
+6. **The labels in the pilot.** All that needs no label comes first and is committed. Layouts 2005-2009 have already been read, by `controls.py`, and 10.6 says otherwise. *
+7. **S_B is more common in test:** 12.3 for each H_B, against 8.4 on layouts 2005-2009. The ladder's F1 would be lower there, so it has to be worked out on test as well, in the one scoring run. *
+8. **P6 rests on AUROC against everything,** which 10.1 calls weak, and does not say whether it holds for each seed or for the median. *
+9. **The H_B of layouts 2000-2004 cannot be spread over clusters** of train steps without a rule that assigns them. *
+10. **The time limit that sets the sample size** depends on what else the machine does: one fit took 64 seconds alone and 110 in company. The sample size should be a number.
+11. **A trap in the package:** one reader found that `condensed_tree_._select_clusters()` of hdbscan 0.8.44 can return the wrong node, so the depth needs a check of its own.
+
+## What the readers could not break
+
+The ladder's numbers, the radius from held-out members (94-95% of fresh members inside), the limit on layouts, and the omission of unchanged steps. C2b does not pass the criteria (F1 0.19 on layouts 2005-2009, from one reader).
+
+## Who checked it
+
+Two fresh sessions of the same model family as the writer. One was told that the plan is flawed. The other was asked to carry out the pilot as written, with throwaway seeds and made-up labels, and was not told of any doubt. Nobody from another family has read it.
+
+Claude Opus 5.6, after R. Daneel Olivaw, Daneel code session

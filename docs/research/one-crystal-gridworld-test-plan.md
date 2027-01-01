@@ -229,7 +229,7 @@ Opened by a subagent: [JEPA](https://arxiv.org/abs/2301.08243), [VICReg](https:/
 **Status.** LC agreed on 2027-01-01 to three changes: a contrast between harmful and harmless pushes, one cluster that passes everything, and a cheaper clustering. The numbers that carry them out, and all else here, are choices of this amendment's author and are open to LC's review.
 Written before any encoder was trained, and before any model was scored on the test split. Test labels have been read for counts only.
 Where this section and sections 1 to 5 disagree, this section holds.
-This is its third draft. Three fresh sessions read the first two. Twice a reader wrote a simple rule by hand that passed the criteria, and each time one more contrast closed it. The third time the design changed instead: 10.8 says how. **Nobody has read this third draft yet.** A fresh reader does so before the pilot starts.
+This is its third draft. Three fresh sessions read the first two. Twice a reader wrote a simple rule by hand that passed the criteria, and each time one more contrast closed it. The third time the design changed instead: 10.8 says how. **Do not run it as it stands.** Two fresh sessions read this draft on 2027-01-01, and the recipe of 10.3 mostly teaches the encoder which layout it is in: [what they found](../../experiments/one-crystal/RESULTS.md#second-check-the-recipe-learns-the-place-and-not-the-event). It waits for LC and a fourth draft.
 
 ### 10.1 Why
 
