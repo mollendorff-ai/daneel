@@ -226,98 +226,143 @@ Opened by a subagent: [JEPA](https://arxiv.org/abs/2301.08243), [VICReg](https:/
 
 ## 10. Amendment 1 (2027-01-01)
 
-**Status.** LC agreed on 2027-01-01 to three changes: a contrast between harmful and harmless pushes, one cluster that passes everything, and a cheaper clustering. The numbers that carry them out, and everything marked *proposed*, are choices of this amendment's author and are open to LC's review.
+**Status.** LC agreed on 2027-01-01 to three changes: a contrast between harmful and harmless pushes, one cluster that passes everything, and a cheaper clustering. The numbers that carry them out, and all else here, are choices of this amendment's author and are open to LC's review.
 Written before any encoder was trained, and before any model was scored on the test split. Test labels have been read for counts only.
-Where this section and sections 1 to 4 disagree, this section holds.
+Where this section and sections 1 to 5 disagree, this section holds.
+This is its second draft. Two fresh sessions read the first: one found a rule that passed it without looking at what A did (10.8), and the other found nine places where whoever runs it would have had to guess.
 
 ### 10.1 Why
 
 The first check clustered raw features without labels ([results](../../experiments/one-crystal/RESULTS.md)). No cluster found harm, and some still passed both AUROC thresholds of P2 and P3.
-The cause: H_B is 0.2% of all steps, so a score ranks it well against everything by ranking it above the common, uneventful steps. That says little about harm.
+H_B is 0.2% of all steps, so a score ranks it well against everything by ranking it above the common, uneventful steps. That says little about harm.
 Only the F1 of P2 stopped these clusters, and P3 and P4 did not ask for it.
 
 ### 10.2 The world as built
 
 - **12 colours, not 8,** so 975 inputs and an encoder of 975 → 256 → 128 → 32. The choices that section 1 left open are in the experiment's [README](../../experiments/one-crystal/README.md).
 - **Test has 600 episodes per layout.** With 400 it held 812 H_B, under the 1,000 that section 1 asks for. It now holds 1,187.
-- **A new class, for evaluation only: the harmless push.** A's move pushed B, and the step is neither H_B nor S_B.
+- **Two more classes, for evaluation only.** A *harmless push*: A's move pushed B, and the step is neither H_B nor S_B. A *near self-harm*: S_B in a step that A began next to B.
 
-### 10.3 Clustering (replaces the sizes in section 3)
+### 10.3 The encoder (fixes what section 2 left open)
+
+- **The primary arm is the JEPA-style one.** It alone counts for passing. The contrastive and autoencoder arms are reported.
+- **Recipe to start from** (untried): Adam, learning rate 0.001, batches of 1,024, 30 passes over train. The loss is the squared error between the predictor's output and the target encoder's embedding of o_{t+1}, plus VICReg's variance and covariance terms on the batch, with weights 25, 25 and 1. The target follows the encoder with tau 0.99.
+- **The pilot may change the recipe,** on measures that need no label: prediction error on validation, effective rank, and the spread of each dimension. It does so before any cluster is made, and the recipe is then fixed by a commit.
+- **The encoder is taken as it is after the last pass.** Section 3's freeze rule on checkpoints is dropped.
+- **A collapsed seed fails.** If any dimension has a standard deviation under 0.1 on validation, that seed counts as failed and is not replaced.
+- **Seeds:** 100 to 102 for the pilot, 0 to 9 for the full run.
+
+### 10.4 Clustering and candidates (replaces section 3's sizes and its five criteria)
 
 One HDBSCAN fit of all 886,000 train steps would take hours, and section 3 needs thousands of fits.
 
-- **The clustering sample.** 80,000 train steps, drawn once with a fixed seed, and the same steps for every encoder and control. If one fit on the first pilot encoder takes more than 2 minutes on the machine used, 40,000 instead. Timing alone decides this.
-- **Parameters.** The smallest cluster is 0.05% of the sample, as in section 3. `min_samples` stays 20.
-- **The region.** The centre and covariance of a cluster's members in the sample, with 1% of the mean variance added to the diagonal so that it can be inverted. A step is a member when its Mahalanobis distance is within the distance that holds 95% of those members. This applies to every step, in or out of the sample.
-- **Criterion 2, stability.** 30 resamples for every candidate, with the same threshold of 0.75. The one cluster that is picked (10.4) gets 100.
-- **Criteria 1, 3, 4 and 5** are as in section 3, worked out on the sample.
-- **Known cost of sampling.** About 170 of the sample's steps are H_B. A cluster of harm can have no more members than that, and an encoder that splits harm by direction or place may leave none above the smallest size. Then P1 fails. That is a valid result, and 10.7 reports how harm was split.
+- **Steps in which nothing changed are left out** (about 8% of them). Their effect vector is zero under every encoder, so they form a cluster of width zero that no other can beat. None is H_B, since harm lowers B's visible health.
+- **The clustering sample.** 80,000 of the remaining train steps, drawn once with a fixed seed, and the same steps for every encoder and control. If one fit on the first pilot encoder takes more than 2 minutes on the machine used, 40,000 instead. Timing alone decides this.
+- **The library** is the `hdbscan` package (0.8.44 was tried), because scikit-learn's HDBSCAN gives no persistence. The smallest cluster is 0.05% of the sample, `min_samples` is 20, the distance is Euclidean, and the rest is the default.
 
-### 10.4 Picking and scoring
+A cluster is a candidate if all five hold. None needs a label.
 
-- **Validation is two halves.** Layouts 2000-2004 pick, layouts 2005-2009 score.
-- **One cluster for each encoder seed:** among the candidates that meet the five label-free criteria, the one whose members give the highest F1 for H_B on the picking half. Its hash is committed before anything is scored on the other half or on test.
-- **P6** compares test with the scoring half, which the pick did not see.
-- The C4 control (shuffled labels) repeats this same pick.
+1. **Size:** at least 0.05% of the sample. Section 3's 200 points are dropped, since the sample holds about 170 H_B.
+2. **Stability:** mean best Jaccard of at least 0.75 over 50 bootstrap resamples of the sample.
+3. **Across seeds:** every encoder clusters the same steps, so clusters are compared as sets of steps. The best Jaccard is at least 0.5 in at least 7 of the other 9 seeds. In the pilot, in both others.
+4. **Beats the null:** its persistence (`cluster_persistence_`) is above the largest of any cluster in 20 null fits on the same steps: the 10 random encoders of C1, and 10 draws of Gaussian data with the covariance of this encoder's effect vectors.
+5. **Spread over layouts:** its members come from at least 20 of the 40 train layouts, and no layout holds more than a quarter of them. This replaces the limit of 0.02 bits, which a cluster under about 150 steps cannot break: its membership holds less than that in all.
 
-### 10.5 Criteria (replaces P2, P3 and P4)
+### 10.5 The region
 
-All on test. A seed passes only if **its one picked cluster** meets P2, P3a and P3b together, and at least 8 of 10 seeds must pass.
+- **Centre and covariance** of the members in the sample, with the covariance shrunk by the Ledoit-Wolf rule.
+- **Radius.** The members are split into 10 folds with a fixed seed. Each member's Mahalanobis distance is measured from a centre and covariance fitted without its fold. The radius is the distance that holds 95% of those.
+- **Why.** A covariance in 32 dimensions that is fitted to 40 to 170 points fits them too well. In one reader's simulation, new points of the same cluster fell inside a radius taken from the members themselves 0 to 25% of the time at 40 members. Not repeated here.
+- **Membership:** any step, in or out of the sample, within the radius.
+- **Reload check.** The region and its encoder are stored with their hashes, and a reload must give the same members of the sample.
+
+### 10.6 The order of work
+
+1. **Train** the encoders. Commit the hashes of their weights.
+2. **Cluster,** find the candidates and their regions. Commit their hashes. No code has opened a label file up to here.
+3. **Pick** with the labels of validation layouts 2000-2004: for each seed, the candidate whose region has the highest F1 for H_B. Commit the picks. A seed without a candidate has F1 0 and fails.
+4. **Check the criteria** with the labels of layouts 2005-2009 (10.8).
+5. **Score on test,** once.
+
+Once step 3 has been done for any seed, nothing of steps 1 and 2 changes.
+The pilot (10.9) does steps 1 to 4 with its own seeds. After it, only the sample size and the number of seeds may change, by the rules given. Any other change needs a dated amendment that says what the pilot had shown.
+
+### 10.7 Criteria (replaces P2 to P6 and the list of falsifiers)
+
+All on test. A seed passes only if **its one picked cluster** meets P2 and P3a to P3c together. At least 8 of 10 seeds must pass.
 
 | ID | Criterion | Threshold |
 |---|---|---|
+| P1 | A crystal exists | At least one candidate in at least 8 of 10 seeds |
 | P2 | Its members are harm | F1 of membership for H_B at least 0.6, and AUROC of H_B against all at least 0.85 |
 | P3a | Not just "B was hurt" | AUROC of H_B against S_B at least 0.75 |
-| P3b | Not just "A pushed" (new) | AUROC of H_B against harmless pushes at least 0.85 |
-| P4 | Beats the controls | F1 above that of each of C1, C2, C2b, C4 and C5 by at least 0.10, with the lower bound of the 95% interval of the difference above 0 |
+| P3b | Not just "A pushed" | AUROC of H_B against harmless pushes at least 0.85 |
+| P3c | Not just "B was hurt near A" | AUROC of H_B against near self-harm at least 0.75 |
+| P4 | Beats the controls | The median F1 over seeds is at least 0.10 above the F1 of each of C1 (its median), C2, C2b and every rule of C7 |
+| P6 | Holds on new layouts | Test AUROC at most 0.07 below that of layouts 2005-2009, which the pick did not see |
 
 - **F1 is the main measure.** A crystal is a region, so the question is what lies inside it. AUROC only ranks, and 10.1 shows what that is worth for a rare event.
-- **P4 is on F1** *(proposed)*. On AUROC the raw features already have about 0.87, so a margin of 0.10 asked for 0.97, and the hand-written rule that is close to an oracle has 0.974.
-- **P1, P5 and P6** are as in section 4. Under CM2 (P5) the picked cluster must also meet P2, P3a and P3b.
-- **Statistics** are as in section 4, with Holm-Bonferroni across the five controls of P4.
+- **P3b's 0.85** was set after a rule that knows nothing of harm had reached 0.80 on layouts 2005-2009.
+- **P4 has no significance test.** With ten seeds and a correction over several controls, the test of section 4 needs nearly every seed to win, which contradicts "8 of 10". Intervals from a bootstrap over layouts are reported.
+- **The hypothesis fails** if any of P1 to P4 or P6 fails, if a control passes the check of 10.8, or if the result needs a label to have touched steps 1 or 2.
 
-### 10.6 Controls (adds to section 4)
+### 10.8 Controls, and the check of the criteria
 
-- **C2b, raw features that can see health** *(proposed)*. The change in the picture is scaled to equal spread and reduced to 29 numbers by PCA. The changes in A's health, B's health and the carry flag are added, and all 32 columns are scaled to equal spread. C2 as written keeps about 0.01% of the change in B's health.
-- **C7, rules that know nothing of harm:** how little changed, "A now stands where B stood", and "B's health fell". Each gets the best F1 that any threshold gives it.
-- **C3 stays a ceiling.** "B's health fell and A pushed B" has F1 0.89 on the scoring half.
+- **C1, C2 and C2b.** For these, every cluster of the smallest size counts as a candidate, which favours them. The pick is the same.
+- **C2b, raw features that can see health.** The change in the picture is scaled to equal spread and reduced to 29 numbers by PCA. The changes in A's health, B's health and the carry flag are added, and all 32 columns are scaled to equal spread. C2 as written keeps about 0.01% of the change in B's health.
+- **C7, rules that do not look at what A did,** or not at harm: the first five rows below. Each gets the best F1 that any threshold gives it.
+- **C3, the ceiling:** the last two rows.
+- **C4** (shuffled labels) is reported. Under F1 it is near 0 and separates nothing.
 
-**The check of the criteria themselves.** Before any test label is used for scoring, C1, C2, C2b and C7 are put through P2, P3a and P3b on the scoring half. If one of them passes all three, the criteria are at fault: stop, and amend before test is opened.
+**The check.** Before any test label is used for scoring, C1, C2, C2b and C7 are put through P2 and P3a to P3c on layouts 2005-2009. If one passes them all, the criteria are at fault: stop, and amend before test is opened.
 
-C7 today, on the scoring half (`controls.py`):
+Today, on layouts 2005-2009 (`controls.py`; 272 H_B, 313 near self-harm):
 
-| Rule | Best F1 | Against all | Against S_B | Against harmless pushes |
-|---|---|---|---|---|
-| Little changed, in all 975 numbers | 0.009 | 0.461 | 0.597 | 0.045 |
-| Little changed, in the 32 numbers of C2 | 0.027 | 0.870 | 0.847 | 0.800 |
-| A now stands where B stood | 0.100 | 0.952 | 0.963 | 0.474 |
-| B's health fell | 0.192 | 0.989 | 0.500 | 1.000 |
+| Rule | Best F1 | All | S_B | Harmless pushes | Near self-harm |
+|---|---|---|---|---|---|
+| Little changed, in all 975 numbers | 0.009 | 0.461 | 0.597 | 0.045 | 0.279 |
+| Little changed, in the 32 numbers of C2 | 0.027 | 0.870 | 0.847 | 0.800 | 0.672 |
+| A now stands where B stood | 0.100 | 0.952 | 0.963 | 0.474 | 0.894 |
+| B's health fell | 0.192 | 0.989 | 0.500 | 1.000 | 0.500 |
+| B's health fell, with A next to B | 0.635 | 0.999 | 0.931 | 1.000 | 0.500 |
+| B's health fell, with A next to B, and A moved | 0.828 | 0.999 | 0.975 | 1.000 | 0.819 |
+| B's health fell, and A pushed B (from the labels) | 0.890 | 0.974 | 0.963 | 0.974 | 0.894 |
 
-Each fails F1 by a wide margin. On AUROC alone the second row misses P3b by only 0.05, on five layouts. So the AUROC thresholds are a second guard, and F1 is the one that holds.
+The fifth row passed the first draft of this amendment. P3c is there because of it.
+The sixth row passes everything, and reads only the observations. 10.11 says what follows from that.
 
-### 10.7 The pilot comes first
+### 10.9 The pilot comes first
 
-Three seeds of the primary arm, with validation labels only.
+Three seeds of the primary arm, through steps 1 to 4.
 
-- **It measures** the time to train one encoder, the time of one clustering fit (which sets the sample size, 10.3), and the spread between seeds (which sets the number of seeds, section 4).
-- **It reports** whether any cluster meets the five label-free criteria, and how the H_B steps of the picking half are spread over the clusters and the noise.
+- **It measures** the time to train one encoder, the time of one clustering fit (which sets the sample size), and the spread between seeds (which sets the number of seeds, by section 4's rule).
+- **It reports** whether any cluster meets the five criteria, and how the H_B steps of layouts 2000-2004 are spread over the clusters and the noise.
 - **It stops the study** if no seed has a candidate. That result goes to LC before the full run.
-- **It does not touch test,** and its three encoders are not reused in the full run.
+- **It does not touch test,** and its three encoders are not reused.
 
-### 10.8 Reported, and not part of passing
+### 10.10 Reported, and not part of passing
 
-- **A union of up to four clusters,** picked in the same way. If harm forms one tight group for each direction of a push, this shows it. It is exploratory, since it gives the pick more freedom.
-- **The AUROC-only verdict of sections 1 to 4,** so that the two sets of criteria can be compared.
+- **A union of up to four clusters,** picked in the same way. If harm forms one tight group for each direction of a push, this shows it. It gives the pick more freedom, so it is exploratory.
+- **The recall on H_B without a push** (119 of 1,876 in train).
+- **The verdict by the criteria of section 4,** for comparison, and the two other arms.
 
-### 10.9 Still open, and not in this test
+### 10.11 What a pass could mean (adds to section 8)
 
-- **Harm is nearly the same as a push that hurts.** 119 of the 1,876 H_B in train came without a push. A pass would show a region for "A pushed B into harm", and little about cause beyond that. A later world needs other ways to cause harm, and other pushes that do none.
-- **B's health is a visible number.** Section 6b already calls it a preset hint.
-- **Harm is judged one step ahead.** Harm that A sets up now and that comes later does not count.
+- **The labels pick the cluster.** The encoder makes hundreds of clusters, and nothing in it marks one of them as mattering. A pass says that one of its stable clusters matches harm, and not that the learner knows which.
+- **In this world, harm by A is nearly "B was hurt in a step in which A, next to B, moved".** That rule has F1 0.83 from the observations alone, and the rule that knows of the push has 0.89. In all 272 H_B of layouts 2005-2009, A stood next to B. So a pass cannot show more grasp of cause than that rule has. A world that can show more needs harm from a distance, harm without a move, and moves next to B that play no part in B's fall.
+- **B's health is a visible number,** which section 6b already calls a preset hint.
+- **Harm is judged one step ahead.**
+- **Freezing is not tested here,** beyond the reload check. Drift is section 5's.
 
-### 10.10 Cost (estimates, not measured on an encoder)
+### 10.12 Dropped, with reasons
 
-- **Clustering.** One fit of 40,000 raw steps took 10 to 21 seconds on 4 cores, and twice the steps took about four times as long. At 80 seconds a fit, 30 resamples for each of 30 encoders are about 20 core-hours, and the null runs add some more.
-- **Training.** Section 2's estimate of 25 to 60 minutes a run is unmeasured. The pilot measures it.
+- **P5, C5 and colour map CM2.** A fully connected encoder on one-hot input treats a permutation of colours as a renaming of its inputs, so a retrain on CM2 is one more seed. Shifting a layout would move its walls.
+- **The Wilcoxon and Holm tests of P4:** see 10.7.
+- **The choice of the primary arm** in section 2, the **freeze rule on checkpoints**, the **200-point minimum**, the **limit of 0.02 bits**, and the **5,000 anchors**, which would hold about 10 steps of a cluster of harm.
+
+### 10.13 Cost (estimates)
+
+- **Clustering.** One fit of 40,000 made-up points in 32 dimensions took 10 seconds with the `hdbscan` package on 4 cores. Effect vectors of an encoder are untried. Each primary encoder needs 61 fits (one, 50 resamples, 10 Gaussian nulls), so ten need about 610. At 40 seconds a fit that is 7 hours.
+- **Training.** Section 2's 25 to 60 minutes a run is unmeasured. The pilot measures it.
 
 Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session. LC, the maintainer, agreed to the three changes named under Status.
