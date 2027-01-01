@@ -46,6 +46,8 @@ if __name__ == "__main__":
     ar2, ac2 = place(after, world.AGENT_A)
     moved = (ar2 != ar) | (ac2 != ac)
     fell = after[:, -2] < before[:, -2]
+    br2, bc2 = place(after, world.AGENT_B)
+    one_cell = (abs(br2 - br) + abs(bc2 - bc)) == 1
     others = {
         "all": ~harm,
         "self-harm": self_harm,
@@ -62,6 +64,7 @@ if __name__ == "__main__":
         "A now stands where B stood": (ar2 == br) & (ac2 == bc),
         "B's health fell": fell,
         "B's health fell, A near": fell & near,
+        "B's health fell, B not one cell on": fell & ~one_cell,
         "B's health fell, A near, A moved": fell & near & moved,
         "B's health fell, A pushed B (label)": fell & push,
     }
