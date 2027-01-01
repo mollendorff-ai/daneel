@@ -83,8 +83,13 @@ Measured on steps in which something changed: 40,000 of train and 20,000 of vali
 
 ## Outcome (2027-01-01)
 
-**No recipe passed.** The best mean R2 was 0.22 and the best kind share 0.07, against 0.5 for each. R0 failed, an untrained encoder and the raw change failed, and a made-up effect vector passed, so the limits worked as meant. The numbers are in [RESULTS.md](../../experiments/one-crystal/RESULTS.md#third-check-no-recipe-of-the-closed-list-learns-the-kind-of-event).
+**No recipe passed.** The best mean R2 was 0.22 and the best kind share 0.07, against 0.5 for each. R0 failed, an untrained encoder and the raw change failed, and a made-up effect vector passed. The numbers are in [RESULTS.md](../../experiments/one-crystal/RESULTS.md#third-check-no-recipe-of-the-closed-list-learns-the-kind-of-event).
 
-By decision 4 this goes to LC, and the pilot keeps waiting. The hypothesis that the results give, untested: the fully connected encoder has no reason to treat the same event alike in two places, so the next thing to try would be the shape of the encoder, and not one more loss.
+By decision 4 this goes to LC, and the pilot keeps waiting.
+
+**Corrected the same day,** after two fresh readers and our own check of their reports ([RESULTS.md, fourth check](../../experiments/one-crystal/RESULTS.md#fourth-check-the-readers-of-the-third-check)). No recipe passed: that stands. Two sentences of the first version of this outcome do not.
+
+- **"So the limits worked as meant" is withdrawn.** The second limit fails a perfect copy of the eight numbers once it is padded to the 32 dimensions of equal spread that R1 and R2 ask for (kind share 0.22, and at most 0.25 for a code that adds up cells). So R1 and R2 could not have met it whatever they learned. It has to be replaced before the next try. The raw change passes the first limit (least R2 0.53), which a rounding fault had hidden.
+- **The hypothesis about the shape is half contradicted.** The first version said that the fully connected encoder has no reason to treat the same event alike in two places, so the next thing to try would be its shape and not one more loss. The same encoder passes both limits after one pass when the loss names the eight numbers. So a loss alone can do it. None of the four losses named the event.
 
 Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session. LC, the maintainer, agreed to the repair and asked for this record.

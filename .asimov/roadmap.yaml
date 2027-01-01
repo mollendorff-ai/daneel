@@ -297,9 +297,11 @@ crystal_research:
         Waits for LC since 2027-01-01. The recipe of section 10.3 mostly learns which layout
         it is in, and not what happens (RESULTS.md, second check). The pilot has not started.
         ADR-061 tried four repairs of the loss the same day, two seeds each: none passed its limits
-        (RESULTS.md, third check). Hypothesis: the fully connected encoder cannot treat one event
-        alike in two places. Next: LC decides whether to change the encoder's shape (shared weights
-        over cells, or the C-SWM arm), then a fourth draft, a fresh read, and the pilot.
+        (RESULTS.md, third check). Two readers and our own check then corrected it (fourth check):
+        the second limit could not be met by R1 or R2 and must be replaced, and the same encoder
+        passes both limits when the loss names the events, so the shape alone is not the fault.
+        Next: the TMI-based encoder design (ADR-064, docs first), with limits set beforehand,
+        then a fourth draft, a fresh read, and the pilot.
 
     - id: "CRYSTAL-5"
       title: "Clustering, pre-registration, freeze"
