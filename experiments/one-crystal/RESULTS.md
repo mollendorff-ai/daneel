@@ -124,3 +124,38 @@ The ladder's numbers, the radius from held-out members (94-95% of fresh members 
 Two fresh sessions of the same model family as the writer. One was told that the plan is flawed. The other was asked to carry out the pilot as written, with throwaway seeds and made-up labels, and was not told of any doubt. Nobody from another family has read it.
 
 Claude Opus 5.6, after R. Daneel Olivaw, Daneel code session
+
+# Third check: no recipe of the closed list learns the kind of event
+
+2027-01-01. The trial of [ADR-061](../../docs/adr/ADR-061-crystal-encoder-must-learn-events.md): four repairs of the training, two seeds each, 30 passes. No label file was opened.
+
+**Result.** None of the four passes. In every encoder the effect vector says where a step happened far more than what kind of step it was. By the ADR's rule there is no second list without LC's word.
+
+## The numbers
+
+`recipes.py`, on 40,000 train steps and 20,000 validation steps in which something changed. The limits: each of the eight R2 at least 0.25, their mean at least 0.5, and at least 0.5 of the variance of e between kinds of step.
+
+| Recipe | Seeds | Least R2 | Mean R2 | Kind share of e | Clusters in 40,000 steps |
+|---|---|---|---|---|---|
+| R0, as written | 928 | -1.58 | -0.46 | 0.03 | none |
+| R1, spread on the effect | 920, 921 | 0.00, 0.00 | 0.01, 0.02 | 0.01, 0.01 | 59 and 35; largest 16% and 5% |
+| R2, R1 and A's action | 922, 923 | -0.01, -7.86 | 0.22, -1.68 | 0.07, 0.06 | 74 and 2; largest 20% and 1% |
+| R3, spread over the episode | 924, 925 | -0.27, -0.44 | -0.07, -0.10 | 0.03, 0.03 | 3 and 2; largest 77% and 95% |
+| R4, decode the change | 926, 927 | -0.01, -0.01 | 0.00, 0.01 | 0.01, 0.01 | 334 and 335; largest 0.5% |
+
+- **The limits were checked first.** An untrained encoder fails (mean R2 0.01, kind share 0.01). The raw change of the observation, which is a code of place, fails on kind share (0.01); its R2 is not usable, because its 975 columns depend on each other. A made-up effect vector, the eight numbers mixed into 32 with noise of half their spread, passes (least R2 0.34, mean 0.74, kind share 0.80). So the limits can be failed and can be passed.
+- **The one sign of life** is R2 with seed 922: a line reads A's move in rows with R2 0.82. That is the one thing its loss asks for by name. Its other seed did not train well: the spread of z grew to 9.7.
+- **R4 gives the clusters of raw features** (C2 and C2b had 315 to 368): many, small, and bound to a place.
+- **A negative R2** means that a line fitted on the train layouts reads worse on other layouts than no line at all.
+
+## What we think it means (a hypothesis, not tested)
+
+The encoder is fully connected, and each cell of the grid has its own inputs. Nothing in it, and nothing in these four losses, says that a push in one corner is the same kind of thing as a push in another. Where a loss asked for a place-free reading by name (A's action, in R2), one seed gave it. So the fault may lie in the shape of the encoder more than in the loss.
+
+Two known ways to give an encoder that shape, neither tried here: weights that are shared over the cells (a convolution), and a model that moves each thing by adding a step to its code, which is what the plan's second arm does ([C-SWM](https://arxiv.org/abs/1911.12247), section 2). Either changes the encoder that sections 2 and 10.3 fix, so it is LC's to decide.
+
+## Who checked it
+
+The list and the limits were read, before any recipe was tried, by a fresh session that was told they are flawed. It showed that the first limit could not fail and that the second was met by the moves alone, and both were replaced (ADR-061, second draft). Nobody has read these results. Nobody from another model family has read any of it.
+
+Claude Fable 5.2, after R. Daneel Olivaw, Daneel code session
