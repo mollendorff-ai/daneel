@@ -2,7 +2,7 @@
 
     uv run --with torch python recipes.py DATA_DIR RECIPE SEED PASSES
 
-RECIPE is R0 to R4. Reads observations of train and validation, and no labels.
+RECIPE is R0 to R4, or raw. PASSES 0 gives an untrained encoder. Reads observations of train and validation, and no labels.
 Use seeds from 920 on: 0 to 9 and 100 to 102 are kept for the test itself.
 """
 
@@ -36,8 +36,12 @@ def seen_to_change(data, rows):
         now = (after[:, : world.CELLS] == colour).argmax(1)
         out += [now // world.SIZE - was // world.SIZE, now % world.SIZE - was % world.SIZE]
     out += [after[:, world.CELLS + k] - before[:, world.CELLS + k] for k in range(3)]
-    lit = [(x[:, : world.CELLS] == world.BEACON_ON).any(1).astype(int) for x in (before, after)]
-    return np.stack([*out, lit[1] - lit[0]], 1).astype(float)
+    # The beacon counts only when no agent hides its cell, before or after.
+    lit, shown = [], []
+    for cells in (before[:, : world.CELLS], after[:, : world.CELLS]):
+        lit.append((cells == world.BEACON_ON).any(1).astype(int))
+        shown.append(lit[-1] | (cells == world.BEACON_OFF).any(1))
+    return np.stack([*out, (lit[1] - lit[0]) * shown[0] * shown[1]], 1).astype(float)
 
 
 def read_out(e_fit, y_fit, e_new, y_new):
@@ -46,6 +50,14 @@ def read_out(e_fit, y_fit, e_new, y_new):
     line = np.linalg.lstsq(e_fit - centre, y_fit - level, rcond=None)[0]
     miss = ((y_new - level - (e_new - centre) @ line) ** 2).sum(0)
     return 1 - miss / ((y_new - y_new.mean(0)) ** 2).sum(0)
+
+
+def kind_share(e, seen):
+    """The part of the variance of e that lies between kinds of step, over kinds of 20 or more."""
+    _, kind, count = np.unique(seen, axis=0, return_inverse=True, return_counts=True)
+    kind = kind.ravel()
+    keep = count[kind] >= 20
+    return share_between(e[keep], kind[keep])
 
 
 def embed(encoder, data, rows):
@@ -58,21 +70,32 @@ def embed(encoder, data, rows):
     return z, torch.cat([p[1] for p in parts]).numpy() - z
 
 
-def measure(encoder, train, validation, rows, new):
-    z, e = embed(encoder, train, rows)
-    _, e_new = embed(encoder, validation, new)
-    r2 = read_out(
-        e[:FIT], seen_to_change(train, rows[:FIT]), e_new, seen_to_change(validation, new)
-    )
-    layout = train["layout"][rows]
+def score(e, e_new, train, validation, rows, new):
+    """The two limits of ADR-061, and what is reported beside them."""
+    seen = seen_to_change(train, rows)
+    r2 = read_out(e[:FIT], seen[:FIT], e_new, seen_to_change(validation, new))
     return {
-        "layout share of e": share_between(e, layout),
+        "least R2": r2.min(),
         "mean R2": r2.mean(),
-        "layout share of z": share_between(z, layout),
-        "least spread of z": z.std(0).min(),
+        "kind share of e": kind_share(e, seen),
+        "layout share of e": share_between(e, train["layout"][rows]),
         "least spread of e": e.std(0).min(),
         **dict(zip(SEEN, r2, strict=True)),
-    }, e
+    }
+
+
+def measure(encoder, train, validation, rows, new):
+    z, e = embed(encoder, train, rows)
+    values = score(e, embed(encoder, validation, new)[1], train, validation, rows, new)
+    values["layout share of z"] = share_between(z, train["layout"][rows])
+    values["least spread of z"] = z.std(0).min()
+    return values, e
+
+
+def passes_limits(values):
+    return (
+        values["least R2"] >= 0.25 and values["mean R2"] >= 0.5 and values["kind share of e"] >= 0.5
+    )
 
 
 def show(values):
@@ -146,13 +169,18 @@ if __name__ == "__main__":
     def report(encoder):
         return measure(encoder, train, validation, rows, new)
 
+    if recipe == "raw":
+        # The change of the observation itself: a code of place, which must fail the limits.
+        e, e_new = features.change(train, rows), features.change(validation, new)
+        values = score(e, e_new, train, validation, rows, new)
+        print(f"RESULT raw {'passes' if passes_limits(values) else 'fails'} | {show(values)}")
+        sys.exit()
     encoder = train_one(recipe, seed, passes, train, report)
     values, e = report(encoder)
     found = HDBSCAN(min_cluster_size=PROBE // 2000, min_samples=20, copy=True).fit_predict(e)
     sizes = np.bincount(found[found >= 0], minlength=1)
-    passed = values["layout share of e"] <= 0.10 and values["mean R2"] >= 0.5
     print(
-        f"RESULT {recipe} {seed} {'passes' if passed else 'fails'} | "
-        f"layout share of e {values['layout share of e']:.3f} | mean R2 {values['mean R2']:.3f} | "
-        f"clusters {found.max() + 1}, largest {sizes.max() / PROBE:.1%}, noise {(found < 0).mean():.1%}"
+        f"RESULT {recipe} {seed} after {passes} {'passes' if passes_limits(values) else 'fails'} | "
+        f"clusters {found.max() + 1}, largest {sizes.max() / PROBE:.1%}, "
+        f"noise {(found < 0).mean():.1%} | {show(values)}"
     )
