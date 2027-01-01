@@ -1,12 +1,12 @@
 # DANEEL
 
 [![CI](https://github.com/mollendorff-ai/daneel/actions/workflows/ci.yml/badge.svg)](https://github.com/mollendorff-ai/daneel/actions/workflows/ci.yml)
-[![ADRs](https://img.shields.io/badge/ADRs-56-blue)](https://github.com/mollendorff-ai/daneel/tree/main/docs/adr)
+[![ADRs](https://img.shields.io/badge/ADRs-63-blue)](https://github.com/mollendorff-ai/daneel/tree/main/docs/adr)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](LICENSE-MIT)
 
 > 📌 **R&D Prototype** — Interpret claims as hypotheses, not proven facts.
 
-[Timmy/DANEEL "Brain Observatory"](https://timmy.mollendorff.ai)
+> No public instance is running. The old observatory address, `timmy.mollendorff.ai`, no longer resolves (checked 2027-01-01).
 
 > **This is a hobby project, not a serious AGI attempt.**
 >
@@ -70,9 +70,12 @@ See [TMI Mainstream Mapping](docs/TMI_MAINSTREAM_MAPPING.md) for the complete an
 
 ---
 
-## Status: Dormant hobby project
+## Status: a hobby project, worked on again since November 2026
 
-Last active February 2026. The loop builds, its unit tests pass, and it runs end to end against Redis and Qdrant.
+- **Worked on again.** Nothing was committed between February and November 2026. Since then: cleanup and dependency updates in the code, docs and ADRs, and one small experiment.
+- **What is being tried now:** the first test of the crystal idea, in a small grid world. It has not passed ([the gravity well, below](#ideas-not-scheduled)).
+- **The loop:** it builds, and its unit tests and its Qdrant integration tests pass in CI. A full run against Redis and Qdrant was not repeated for this update.
+- **Nothing runs in public.** The observatory and the blog's site are both offline (checked 2027-01-01). The blog's source is in [`blog/content/posts`](blog/content/posts/).
 
 **Phase 1** — the author reports one 26-hour continuous run on his own machine ([ADR-036](docs/adr/ADR-036-phase1-stability-validation.md)):
 
@@ -123,9 +126,9 @@ LC pictures a crystal as a gravity well in the vector space: a dense, frozen reg
 
 | Resource | Description |
 |----------|-------------|
-| [Blog & Dialogues](https://mollendorff-ai.github.io/daneel/) | Rex, Claude, and Grok building Timmy |
+| [Blog](blog/content/posts/) and [dialogues](docs/dialogues/) | Rex, Claude, and Grok building Timmy. Source files: the published site is offline |
 | [TMI Mainstream Mapping](docs/TMI_MAINSTREAM_MAPPING.md) | How TMI maps to cognitive science |
-| [ADRs](docs/adr/) | 56 architecture decision records |
+| [ADRs](docs/adr/) | 63 architecture decision records |
 | [Roadmap](.asimov/roadmap.yaml) | Current sprint and backlog |
 | [Architecture](docs/ARCHITECTURE_SPEC.md) | Technical specification |
 
@@ -251,7 +254,7 @@ Runs headless with API on port 3030 and the observatory on port 3000.
 - On first start the embedding model (`bge-base-en-v1.5`) is downloaded from Hugging Face. If it can't load, DANEEL refuses to start; pass `--allow-zero-vectors` to run anyway (every thought is then the same zero vector, so the dynamics carry no meaning).
 - `cargo test` runs the unit tests; `cargo test -- --ignored` runs the integration tests against Qdrant on `localhost:6334`.
 
-**Live now:** [timmy.mollendorff.ai](https://timmy.mollendorff.ai) — daneel-web observatory via traefik.
+**Not live:** the public observatory at `timmy.mollendorff.ai` is offline. The name no longer resolves (checked 2027-01-01).
 
 ---
 
