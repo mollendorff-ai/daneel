@@ -299,7 +299,8 @@ crystal_research:
         ADR-061 tried four repairs of the loss the same day, two seeds each: none passed its limits
         (RESULTS.md, third check). Two readers and our own check then corrected it (fourth check):
         the second limit could not be met by R1 or R2 and must be replaced, and the same encoder
-        passes both limits when the loss names the events, so the shape alone is not the fault.
+        passes both limits when the loss hands it the events, so the shape can hold them. Whether a
+        loss that is not told can find them with this shape is open (fifth check, Remy's reading).
         Next: the TMI-based encoder design (ADR-064, docs first), with limits set beforehand,
         then a fourth draft, a fresh read, and the pilot.
 
