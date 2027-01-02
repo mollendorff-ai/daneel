@@ -4,6 +4,7 @@
     uv run --with torch python limits_check.py DATA_DIR ceiling
     uv run --with torch python limits_check.py DATA_DIR oracle SEED PASSES [KEEP.pt]
     uv run --with torch python limits_check.py DATA_DIR place KEPT.pt [KEPT.pt ...]
+    uv run --with torch python limits_check.py DATA_DIR directions KEPT.pt [KEPT.pt ...]
 
 Written on 2027-01-01 to verify two readers' reports on the third check of RESULTS.md.
 Reads observations only, and no labels. Seeds from 960 on.
@@ -192,6 +193,44 @@ def place(folder, kept, layouts=3, most=20_000):
             )
 
 
+def directions(folder, kept, cut=0.5):
+    """For kept encoders: the spectrum of e, and how many whitened directions lie between kinds.
+
+    Asked by the first reader from another model family: was e near equal spread, so that the
+    ceiling of `ceiling` did bind? And a first look at counting directions in place of kind share.
+    """
+    train, _, rows, _ = sample(folder)
+    seen = recipes.seen_to_change(train, rows)
+    _, kind, count = np.unique(seen, axis=0, return_inverse=True, return_counts=True)
+    kind = kind.ravel()
+    keep = count[kind] >= 20
+    print(
+        "encoder | largest and smallest spread of e along its own axes | axes that hold 90% | "
+        f"directions at {cut} or more between kinds | the best four"
+    )
+    for name in kept:
+        encoder = net(SIZE, [256, 128], 32)
+        encoder.load_state_dict(torch.load(name))
+        e = recipes.embed(encoder, train, rows)[1].astype(np.float64)[keep]
+        e = e - e.mean(0)
+        values, vectors = np.linalg.eigh(e.T @ e / len(e))
+        values = np.maximum(values[::-1], 0)
+        held = int(np.searchsorted(np.cumsum(values) / values.sum(), 0.9) + 1)
+        live = values > 1e-6 * values[0]
+        white = vectors[:, ::-1][:, live] / np.sqrt(values[live])
+        size = np.bincount(kind[keep])
+        means = np.zeros((len(size), e.shape[1]))
+        np.add.at(means, kind[keep], e)
+        means = means[size > 0] / size[size > 0, None]
+        between = (means.T * size[size > 0]) @ means / len(e)
+        shares = np.sort(np.linalg.eigvalsh(white.T @ between @ white))[::-1]
+        print(
+            f"{name} | {np.sqrt(values[0]):.3f} and {np.sqrt(values[-1]):.3f} | {held} of 32 | "
+            f"{(shares >= cut).sum()} | {np.round(shares[:4], 2)}",
+            flush=True,
+        )
+
+
 if __name__ == "__main__":
     torch.set_num_threads(2)
     data, check = sys.argv[1], sys.argv[2]
@@ -203,3 +242,5 @@ if __name__ == "__main__":
         oracle(data, int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:6])
     elif check == "place":
         place(data, sys.argv[3:])
+    elif check == "directions":
+        directions(data, sys.argv[3:])
