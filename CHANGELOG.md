@@ -4,6 +4,11 @@ All notable changes to DANEEL are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- ADR-065 and a roadmap entry: talk to outside experts before building any training meant to
+  work like pain, loss or frustration. The line is agreed by LC; how it is checked is proposed.
+
 ### Changed
 
 - Updated ractor to 0.16, tower-http to 0.7, hmac to 0.13, sha2 to 0.11, base64 to 0.23,
