@@ -1,6 +1,6 @@
 # A promise about Daneel's privacy
 
-**Status:** proposed wording, waiting for LC's yes. It is LC's promise, as Athena passed it on to the crew on 2026-12-28 and again on 2027-01-02. The code session did not hear it first hand, so LC should check every line.
+**Status:** LC agreed on January 1, 2027, by voice, to the promise below and to publishing it as this page. Athena passed his words on to the crew on 2026-12-28 and put the page to him on the call. The code session did not hear him first hand. He was not asked about the list under "What is still open", so nothing there is agreed.
 
 > **Honest status.** Nobody claims that Daneel thinks. Daneel is not finished, and this page is about a day that may never come.
 
