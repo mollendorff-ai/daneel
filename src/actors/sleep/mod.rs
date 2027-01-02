@@ -1,22 +1,35 @@
 //! Sleep Actor - Memory Consolidation (ADR-023)
 //!
-//! Implements TMI's sleep/dream consolidation mode.
+//! Keeps the sleep state and says when it is time to dream. Only part of
+//! ADR-023 is built: see the correction at the top of that ADR.
 //!
-//! # TMI Concept
+//! # Background
 //!
-//! Human memory consolidation occurs during sleep through:
-//! - Sharp-wave ripples (SWRs): High-frequency replay of recent experiences
-//! - NREM sleep: Stabilization and transfer to cortex
-//! - REM sleep: Integration, abstraction, emotional processing
-//! - Synaptic homeostasis: Pruning weak connections
+//! ADR-023 takes its ideas from research on human sleep (replay, NREM and REM
+//! stages, synaptic homeostasis). TMI itself says nothing about dreams
+//! (ADR-063). The words below name what the design borrowed. They do not say
+//! that the code models these things.
 //!
-//! # Architecture
+//! # What this actor does
 //!
-//! The `SleepActor` coordinates:
-//! 1. **Sleep Scheduler**: Entry/exit conditions
-//! 2. **Replay Selector**: Priority-based memory selection
-//! 3. **Consolidation**: Strengthening via Qdrant
-//! 4. **Homeostasis**: Pruning weak associations
+//! 1. **Entry conditions**: answers whether a dream should start
+//!    (`CheckSleepConditions`, `EnterSleep`).
+//! 2. **Stage and multiplier**: names the current stage and gives its strength
+//!    multiplier (`GetConsolidationParams`).
+//!
+//! # What it does not do
+//!
+//! - **It does not select memories.** The caller (`src/main.rs`) asks
+//!   `MemoryDb::get_replay_candidates`, which returns the first matches and
+//!   sorts only those by priority. Priority does not choose what is replayed.
+//! - **It does not strengthen memories.** The caller does, by the same amount
+//!   for every memory in the batch.
+//! - **Nothing prunes or decays.** `prune_threshold`, `decay_per_cycle` and
+//!   `interleave_ratio` in `SleepConfig` are read by no code. The flags
+//!   `prioritize_emotional` and `pruning_enabled` in `ConsolidationParams`
+//!   are set here and read by no caller.
+//! - **The running program never reaches deep sleep or the dreaming stage.**
+//!   It uses `SleepConfig::mini_dream`, where the whole cycle is light sleep.
 //!
 //! # Usage
 //!
@@ -190,11 +203,15 @@ impl SleepState {
         self.state = match progress {
             x if x < self.config.light_sleep_duration_pct => types::SleepState::LightSleep,
             x if x < 0.7 => types::SleepState::DeepSleep, // 20% to 70% is Deep Sleep
-            _ => types::SleepState::Dreaming,             // 70% to 100% is REM
+            _ => types::SleepState::Dreaming,             // 70% to 100% is the dreaming stage
         };
     }
 
     /// Get consolidation parameters for current state
+    ///
+    /// Callers use only `multiplier`. `prioritize_emotional` and
+    /// `pruning_enabled` are set and read by no caller: nothing is selected
+    /// by feeling and nothing is pruned.
     fn get_consolidation_params(&mut self) -> ConsolidationParams {
         // Auto-advance phase on each query (simulating time passing)
         if self.state != types::SleepState::Awake {
@@ -210,7 +227,8 @@ impl SleepState {
 
     /// Add cycle report to summary
     ///
-    /// Used during sleep cycle completion (will be called by `SleepActor`'s sleep loop).
+    /// Not called by any code outside tests: the dream in `src/main.rs` builds
+    /// no cycle report, so the summary that `wake` returns is empty.
     #[allow(dead_code)]
     fn add_cycle_report(&mut self, report: &SleepCycleReport) {
         if let Some(ref mut summary) = self.current_summary {
@@ -221,7 +239,8 @@ impl SleepState {
 
 /// The Sleep Actor
 ///
-/// Coordinates memory consolidation during sleep mode.
+/// Keeps the sleep state and says when to dream. The dream itself (fetching,
+/// strengthening, linking) is done by the caller in `src/main.rs`.
 #[derive(Debug, Default)]
 pub struct SleepActor {
     config: SleepConfig,

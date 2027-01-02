@@ -2,13 +2,15 @@
 //!
 //! Types for sleep/dream consolidation mode.
 //!
-//! # TMI Concept
+//! # Background
 //!
-//! Human memory consolidation occurs during sleep through:
-//! - Sharp-wave ripples (SWRs): High-frequency replay
-//! - Synaptic homeostasis: Pruning weak connections
+//! ADR-023 borrows from research on human sleep: replay, and the pruning of
+//! weak connections. TMI itself says nothing about dreams (ADR-063).
 //!
-//! DANEEL implements this via periodic consolidation cycles.
+//! What is built: a periodic dream that replays a small batch of memories and
+//! strengthens each by the same amount. What is not built: selection by
+//! priority, pruning, decay and interleaving. Several fields below belong to
+//! those unbuilt parts and are marked.
 
 use ractor::RpcReplyPort;
 use serde::{Deserialize, Serialize};
@@ -23,9 +25,11 @@ pub enum SleepState {
     EnteringSleep,
     /// Light sleep (interruptible)
     LightSleep,
-    /// Deep sleep - core consolidation (protected)
+    /// Deep sleep - core consolidation (protected).
+    /// Never reached by the running program (`SleepConfig::mini_dream`).
     DeepSleep,
-    /// Dreaming - association strengthening (protected)
+    /// Dreaming - association strengthening (protected).
+    /// Never reached by the running program (`SleepConfig::mini_dream`).
     Dreaming,
     /// Waking up
     Waking,
@@ -34,12 +38,15 @@ pub enum SleepState {
 impl SleepState {
     /// Get consolidation multiplier for this stage (VCONN-4)
     ///
-    /// Based on ExoGenesis-Omega research:
+    /// The numbers are taken from the ExoGenesis-Omega analysis in `research/`.
+    /// They were not tuned or tested here. The running program only ever uses
+    /// the `LightSleep` value.
+    ///
     /// - Awake: 0.0 (No consolidation)
     /// - Entering: 0.1 (Transition)
     /// - `LightSleep` (NREM1/2): 0.5 (Average of 0.3 and 0.6)
     /// - `DeepSleep` (NREM3): 1.0 (Maximum consolidation)
-    /// - Dreaming (REM): 0.8 (Strong, emotional focus)
+    /// - Dreaming (REM): 0.8 (no code gives this stage an emotional focus)
     /// - Waking: 0.0
     #[must_use]
     pub const fn consolidation_multiplier(&self) -> f32 {
@@ -80,14 +87,16 @@ pub struct SleepConfig {
     pub min_consolidation_queue: usize,
 
     // === Cycle Parameters ===
-    /// Target duration of a sleep cycle (ms)
+    /// Target duration of a sleep cycle (ms).
+    /// Not used: read by no code.
     pub target_cycle_duration_ms: u64,
 
     /// Number of memories to replay per cycle
     pub replay_batch_size: usize,
 
     /// Ratio of novel (recent) to familiar (old) memories in replay
-    /// 0.7 = 70% novel, 30% familiar
+    /// 0.7 = 70% novel, 30% familiar.
+    /// Not used: read by no code. Replay does not mix in familiar memories.
     pub interleave_ratio: f32,
 
     // === Interruptibility ===
@@ -98,17 +107,23 @@ pub struct SleepConfig {
     /// Strength increase per replay
     pub consolidation_delta: f32,
 
-    /// Threshold for permanent memory status
+    /// Threshold for permanent memory status.
+    /// Not used: read by no code. `MemoryDb::get_replay_candidates` has its
+    /// own fixed 0.9, and "permanent" only means "no longer replayed".
     pub permanent_threshold: f32,
 
     // === Hebbian Learning ===
-    /// Weight increase for co-replayed memories
+    /// Weight increase for co-replayed memories.
+    /// Not used: read by no code. `MemoryDb::strengthen_association` has its
+    /// own rule and rate.
     pub association_delta: f32,
 
-    /// Threshold below which associations are pruned
+    /// Threshold below which associations would be pruned.
+    /// Not used: read by no code. Nothing is pruned.
     pub prune_threshold: f32,
 
-    /// Weight decay for non-replayed associations per cycle
+    /// Weight decay for non-replayed associations per cycle.
+    /// Not used: read by no code. Nothing decays.
     pub decay_per_cycle: f32,
 }
 
@@ -163,7 +178,8 @@ impl SleepConfig {
     /// Mini-dream config for periodic consolidation (SLEEP-WIRE-1)
     ///
     /// Short cycles triggered by queue size, not idle time.
-    /// Used for "awake" consolidation every ~500 cognitive cycles.
+    /// Used by the running program: one dream every 50 cognitive cycles
+    /// (`min_consolidation_queue`), each in the light-sleep stage.
     #[must_use]
     pub const fn mini_dream() -> Self {
         Self {
@@ -208,7 +224,7 @@ pub struct SleepCycleReport {
     /// Number of associations strengthened
     pub associations_strengthened: usize,
 
-    /// Number of associations pruned
+    /// Number of associations pruned (always 0 today: nothing prunes)
     pub associations_pruned: usize,
 
     /// Average replay priority of batch
@@ -265,7 +281,7 @@ pub struct SleepSummary {
     /// Total associations strengthened
     pub total_associations_strengthened: usize,
 
-    /// Total associations pruned
+    /// Total associations pruned (always 0 today: nothing prunes)
     pub total_associations_pruned: usize,
 
     /// Average priority per cycle
@@ -349,10 +365,12 @@ pub struct ConsolidationParams {
     /// Strength multiplier (0.0 - 1.0)
     pub multiplier: f32,
 
-    /// Whether to prioritize emotional memories (REM sleep)
+    /// Whether to prioritize emotional memories (REM sleep).
+    /// Set by the actor and read by no caller: nothing is selected by feeling.
     pub prioritize_emotional: bool,
 
-    /// Whether to prune weak associations (Homeostasis)
+    /// Whether to prune weak associations (Homeostasis).
+    /// Set by the actor and read by no caller: nothing is pruned.
     pub pruning_enabled: bool,
 }
 

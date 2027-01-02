@@ -595,7 +595,9 @@ async fn run_cognitive_loop_headless(allow_zero_vectors: bool) {
                                 }
 
                                 // 2. Strengthen associations between replayed memories (Hebbian Wiring)
-                                // VCONN-4b: Co-replayed memories -> weight += 0.05
+                                // VCONN-4b: every ordered pair of co-replayed memories is linked.
+                                // The weight grows by the rule in strengthen_association,
+                                // not by a fixed 0.05.
                                 for i in 0..candidates.len() {
                                     for j in 0..candidates.len() {
                                         if i == j {

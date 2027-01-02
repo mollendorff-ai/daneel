@@ -386,10 +386,12 @@ tmi_first:
   tasks:
     - id: "DREAM-1"
       title: "Correct the texts that say more than the dream code does"
-      status: pending
+      status: done
       description: |
-        ADR-023 and the comments in src/actors/sleep describe pruning and priority
-        selection as working. They are not. Docs and comments only.
+        ADR-023 and the comments in src/actors/sleep described pruning and priority
+        selection as working. They are not. Corrected on 2027-01-02: ADR-023 has a
+        correction at the top, and the comments say what is read by no code.
+        Docs and comments only. The code was read, not run.
 
     - id: "DREAM-2"
       title: "Design: dreams choose and strengthen by feeling"

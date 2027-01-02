@@ -11,6 +11,9 @@ All notable changes to DANEEL are documented here.
 
 ### Changed
 
+- ADR-023 and the comments in `src/actors/sleep` now say what the dream code does and what it
+  does not do: nothing is pruned, nothing decays, and priority does not choose what is replayed
+  (DREAM-1). Docs and comments only.
 - Updated ractor to 0.16, tower-http to 0.7, hmac to 0.13, sha2 to 0.11, base64 to 0.23,
   fastembed to 8, and linfa and linfa-clustering to 0.9. ndarray stays on 0.16, which linfa uses.
 - Replaced `chrono`, which is unmaintained (RUSTSEC-2026-0543), with `jiff`. Saved durations

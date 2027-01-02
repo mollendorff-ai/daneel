@@ -286,8 +286,11 @@ impl MemoryDb {
 
     /// Get memories tagged for consolidation (sleep replay candidates)
     ///
-    /// Returns memories with `consolidation_tag = true` and `strength < 0.9`,
-    /// sorted by replay priority.
+    /// Returns up to `limit` memories with `consolidation_tag = true` and
+    /// `strength < 0.9`, sorted by replay priority.
+    ///
+    /// Priority does not choose them: the store returns the first `limit`
+    /// matches, and only those are sorted afterwards.
     ///
     /// # Arguments
     ///
