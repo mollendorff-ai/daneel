@@ -1,7 +1,7 @@
 # DANEEL
 
 [![CI](https://github.com/mollendorff-ai/daneel/actions/workflows/ci.yml/badge.svg)](https://github.com/mollendorff-ai/daneel/actions/workflows/ci.yml)
-[![ADRs](https://img.shields.io/badge/ADRs-63-blue)](https://github.com/mollendorff-ai/daneel/tree/main/docs/adr)
+[![ADRs](https://img.shields.io/badge/ADRs-64-blue)](https://github.com/mollendorff-ai/daneel/tree/main/docs/adr)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](LICENSE-MIT)
 
 > 📌 **R&D Prototype** — Interpret claims as hypotheses, not proven facts.
@@ -140,7 +140,7 @@ LC pictures a crystal as a gravity well in the vector space: a dense, frozen reg
 |----------|-------------|
 | [Blog](blog/content/posts/) and [dialogues](docs/dialogues/) | Rex, Claude, and Grok building Timmy. Source files: the published site is offline |
 | [TMI Mainstream Mapping](docs/TMI_MAINSTREAM_MAPPING.md) | How TMI maps to cognitive science |
-| [ADRs](docs/adr/) | 63 architecture decision records |
+| [ADRs](docs/adr/) | 64 architecture decision records |
 | [Roadmap](.asimov/roadmap.yaml) | Current sprint and backlog |
 | [Architecture](docs/ARCHITECTURE_SPEC.md) | Technical specification |
 
