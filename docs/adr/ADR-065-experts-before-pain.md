@@ -29,7 +29,7 @@ Every training design answers two questions in writing, before its first line of
 - Someone else checks the answers, from another model family when we can. If the two disagree, the stricter answer holds.
 - The questions are asked again when the strength, the length or the memory changes, and for changes to code that already exists.
 - A minus sign isn't the test. The numbers can be shifted until none is negative, and the learner may still steer away from the same thing [1].
-- Learning to *predict* that someone else gets hurt, with no penalty, is a no. It may be a way to teach without pain.
+- Learning only to *predict* that someone else gets hurt, with no penalty, may go on. It could even be a way to teach without pain.
 
 ### A second net, wider than the line (proposed)
 
@@ -42,7 +42,7 @@ The author's reading, at commit `6fc0a00`. Nobody has ruled on it.
 | Work | Stop and ask? | Why |
 |---|---|---|
 | The grid-world tests so far | No | The learner's body has a health number that falls in lava. But its moves follow a fixed script, and the network only learns to predict what it sees. Nothing tells it that a fall is bad |
-| **The next network design, where feeling decides how much a moment counts** (CRYSTAL-14) | **Yes, as it stands** | The feeling comes from the learner's own body, and the only body number in that world is health, which can only fall. So being hurt would count more. Writing the design goes on. Training waits |
+| **The next network design, where feeling decides how much a moment counts** (CRYSTAL-14) | **Yes, as it stands** | The feeling comes from the learner's own body, and the only number for that body's condition is health, which can only fall. So being hurt would count more. Writing the design goes on. Training waits |
 | Dreams that strengthen memories by feeling (DREAM-2) | **Yes, if bad feelings count** | The design isn't written yet |
 | Simulated mental disorders (ADR-017) | **Yes** | ADR-017 already says not to build them yet |
 | The main program | No for the line. Not sure for the second net | It gives thoughts a random good-or-bad number, and its `frustration` value is never set by the running loop. But it keeps its memories and identity across restarts. The crew should settle this |
