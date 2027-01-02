@@ -1,9 +1,45 @@
 # ADR-023: Sleep/Dream Consolidation Mode
 
-**Status:** Accepted
+**Status:** Accepted as a design on 2025-12-18. Only part of it is built: see the correction below.
 **Date:** 2025-12-18
 **Authors:** Louis C. Tavares, Claude Opus 4.5
 **Depends On:** ADR-020, ADR-021, ADR-022
+
+## Correction, 2027-01-02: what is built and what is not
+
+> **Honest status.** This ADR is a design from December 2025. Most of it was never built, and the text below reads as if it were. For this correction the code was read, not run. Nothing below the correction was rewritten, except for the notes that point back here. ADR-063 proposes what to change. None of that is built either.
+
+### What the running program does
+
+Read in `src/main.rs`, `src/actors/sleep/`, `src/memory_db/mod.rs` and `src/core/cognitive_loop/execution.rs`.
+
+- **It dreams every 50 thinking cycles.** Idle time and time awake do not start a dream: the program runs with the mini-dream settings, which switch both off.
+- **A dream is one step inside the thinking loop.** The loop waits until the dream is done. There is no separate sleep mode, and no code cuts the program off from outside input.
+- **It takes up to 10 memories** that are tagged and whose strength is below 0.9. The thinking loop tags every memory it stores, so the tag does not choose.
+- **Priority does not choose either.** The store hands back the first 10 memories that match. Only then are those 10 sorted by priority. The order changes nothing, because every memory in the batch is treated alike.
+- **Each replayed memory gains 0.075 of strength:** 0.15 times 0.5, because a mini-dream is always in the light-sleep stage. Its replay count goes up by one. Feeling plays no part in this.
+- **At 0.9 a memory is no longer fetched for replay.** That is all that "permanent" means in the code today.
+- **Every pair in the batch gets a link, and the link grows** by the rule in `strengthen_association` (`src/memory_db/mod.rs`), not by the fixed 0.05 given here. In a dream that rule only adds.
+- **Every fifth dream starts a clustering run** (VCONN-7 in ADR-046).
+- **The dream is counted** in the identity record.
+
+### What this ADR describes and the code does not do
+
+- **Pruning and decay.** The settings `prune_threshold` and `decay_per_cycle` exist and no code reads them. The flag `pruning_enabled` is set and never read. A dream removes no link and weakens none.
+- **Choosing by priority.** See above. The flag `prioritize_emotional` is set and never read.
+- **Mixing new and familiar memories.** The setting `interleave_ratio` exists and no code reads it.
+- **Deep sleep and the dreaming stage.** The states exist. The running program never reaches them, so no sleep is ever protected from interruption.
+- **The dream stream.** `daneel:stream:dream` has a name and a size limit. Nothing writes a replay to it.
+- **Cycle reports and metrics.** The report types exist and the running loop does not fill them. The Prometheus metrics listed below are not in the code.
+- **The code blocks below.** `ConsolidationActor`, `SleepScheduler`, `DreamEntry`, the database queries and the YAML settings are sketches of the design. They are not the code. The actor that exists is `SleepActor`. It keeps the sleep state and answers whether it is time to dream. The work of the dream is done in `src/main.rs`.
+
+### Not checked for this correction
+
+- **Which 10 memories the store returns first.** If it always returns the same ones, a dream replays the same 10 until they reach 0.9. This was not run.
+- **Whether memories are deleted elsewhere.** ADR-063 says that they are.
+- **Whether the research findings in the table below say what the table says.**
+
+The "Positive" consequences further down were what the design hoped for. None of them was measured.
 
 ## Context
 
@@ -41,6 +77,8 @@ With consolidation:
 - Patterns emerge, gist extracted
 
 ## Decision
+
+> **Design, only partly built.** See the correction at the top for what the code does. The Rust, query and YAML blocks in this section and after it are sketches, not the code.
 
 Implement `daneel:stream:dream` as a periodic consolidation mode that:
 
@@ -641,6 +679,8 @@ sleep:
 ## Consequences
 
 ### Positive
+
+> **Hoped for, not measured.** See the correction at the top.
 
 - **Memory persistence**: Important memories become permanent
 - **Association networks**: Semantic relationships emerge
