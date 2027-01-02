@@ -417,6 +417,10 @@ tmi_first:
         trigger (the same kind of event opens the same window). Limits beforehand,
         a fresh reader before anything is tried, seeds from 930. Docs first.
         ADR-065: no training before outside experts have answered, as it stands.
+        2027-01-02: ADR-064 is written and waits for LC's review. Five arms. Two make
+        being hurt count more and wait under ADR-065. Three do not (one only predicts
+        the other's health); whether those may train earlier is open for LC.
+        Nothing is built or trained.
 
 # =============================================================================
 # Experts before pain (LC, 2027-01-01)
@@ -451,8 +455,8 @@ experts_before_pain:
       title: "Experts read the first design that touches the line"
       status: pending
       description: |
-        Expected to be CRYSTAL-14 (ADR-064, still to write). Its training waits for
-        their answers and the crew's decision.
+        Expected to be CRYSTAL-14 (ADR-064, written on 2027-01-02, for LC's review).
+        The training of its arms F and FG waits for their answers and the crew's decision.
 
 backlog:
   # Distributed Timmy - scale cognition while maintaining identity

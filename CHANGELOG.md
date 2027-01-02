@@ -6,6 +6,9 @@ All notable changes to DANEEL are documented here.
 
 ### Added
 
+- ADR-064, a design for LC's review: a second closed list of trainings for the crystal encoder,
+  built on TMI, with new limits and a variant that only predicts the other's health. Docs only.
+  Nothing is built or trained.
 - ADR-065 and a roadmap entry: talk to outside experts before building any training meant to
   work like pain, loss or frustration. The line is agreed by LC; how it is checked is proposed.
 
