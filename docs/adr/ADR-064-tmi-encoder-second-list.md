@@ -49,7 +49,7 @@ Where the design leaves the notes, it says so (ADR-062, point 5):
 ## Decision (proposed)
 
 1. **A second closed list of five arms,** fixed by the commit that follows LC's review. Each changes one thing, and each has a reason written before it is tried.
-2. **No arm is trained before** LC has reviewed this, a reader from another model family has read it, and the limits have been run on the controls below. One control needs one pass of training. It is told the answer, it holds no feeling, and it is no candidate.
+2. **No arm is trained before** LC has reviewed this, a reader from another model family has read it, the second limit has been repaired, and the limits have been run on the controls below. One control needs one pass of training. It is told the answer, it holds no feeling, and it is no candidate.
 3. **The two arms that make being hurt count more wait under ADR-065,** and their code is not written before then: ADR-065 stops the building, and not only the running. The other three may train once someone else has checked the two answers of ADR-065 for them. This is the author's reading. Nobody has ruled on it.
 4. **The choice needs no label of harm.** It uses observations, actions and layout numbers only.
 5. **If no arm passes, that is the result.** It goes to LC, and there is no third list without LC's word. An arm that waits is not counted as failed.
@@ -109,7 +109,8 @@ Measured as in ADR-061, on steps in which something changed: 40,000 of train and
 - **The kind share could not be met** by R1 and R2 (RESULTS.md, fourth check). But what it asked was right: for clusters, most of what sets two effect vectors apart must be the kind of step.
 - **The first draft of this ADR had two limits in its place,** after Remy's proposals: a count of whitened directions between kinds, and a ceiling on place as a table of cells measures it. A fresh reader passed both with made-up vectors that are mostly a code of place, and with one that had lost three quarters of B's health. See [Who checked it](#who-checked-it). Both measures are still reported.
 - **Why they broke.** The encoder has no noise of its own: whatever in e is not set by the kind is set by where things are. A count of directions does not see how much of that there is, and the table only sees place that adds up over cells.
-- **What the new limit does.** It uses plain distance, as the clustering does, so scale counts. It asks the question for each of the eight numbers, so the rare ones cannot hide behind the moves. It rules out the same cells, so a code of place finds nothing to hold on to. It is measured on layouts the encoder has not seen.
+- **It is not sound yet.** A second reader passed it with made-up vectors that should fail: see [Who checked it](#who-checked-it). It needs more work before anything runs.
+- **What the new limit is meant to do.** It uses plain distance, as the clustering does, so scale counts. It asks the question for each of the eight numbers, so the rare ones cannot hide behind the moves. It rules out the same cells, so a code of place finds nothing to hold on to. It is measured on layouts the encoder has not seen.
 
 ### The cuts come from the controls
 
@@ -211,7 +212,15 @@ If the advice is mostly no, F and FG are dropped, and this ADR records it.
 - **It could not break** the arithmetic of arm F.
 - **Suspected by the reader, not checked:** that the weighted prediction error of F may not pay for marking A's health. It is in the table of arms as a reason why F might not help.
 
-**The second limit as it now stands has not been checked.** It was written after that reading. What its controls must do is reasoned from the definitions, and none of it was run. A second reader was asked to break it, and its report is not in this draft.
+**A second fresh session of the writer's model** was asked to break the second limit as it now stands, the same day. It trained nothing and opened no label file. Its code is not kept in the repo, and we did not repeat its runs.
+
+- **The controls did what the table says.** The six that need no training were run: the five that must fail did, and "the eight alone" passed, with shares of 0.94 to 1.00. The cuts came out at 0.65 to 0.76, and the ends were 0.47 to 0.65 apart, so the limit was not void. The control that is trained on the answer was not run.
+- **The limit can still be passed by a code that is mostly place.** The eight numbers, and one large direction of a rough code of the pair of cells, passed with three quarters of the variance inside kinds. So "scale counts" holds only for place that is spread over many directions.
+- **It can be passed with most of B's health lost.** A made-up vector in which the size of B's health depends on where the two stand passed with an R2 of 0.36 for it.
+- **What the text leaves open moves the cuts:** how the made-up codes of place are built, and which two numbers are repeated.
+- **The share for the carry flag rests on 197 steps,** so small margins there mean little.
+
+**So the second limit is not sound yet.** It needs a companion that measures how much of e is not set by the kind, and a higher floor for the rare numbers, before anything is run. That is not in this draft.
 
 Nobody from another model family has read this, and nobody outside the crew.
 
