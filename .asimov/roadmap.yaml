@@ -420,7 +420,6 @@ tmi_first:
 # Experts before pain (LC, 2027-01-01)
 # =============================================================================
 # ADR-065. LC agreed to the line; how it is checked is proposed.
-# No expert has been contacted.
 # =============================================================================
 
 experts_before_pain:

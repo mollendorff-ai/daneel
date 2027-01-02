@@ -5,7 +5,7 @@
 **Deciders:** LC for the line; the crew for how it works (pending)
 **Related:** ADR-003, ADR-017, ADR-062, ADR-063; `docs/The-Oak.md`; `docs/research/one-crystal-gridworld-test-plan.md`
 
-> **Honest status.** This ADR does not claim that Daneel feels anything. Some older texts here, like ADR-003, speak as if they could; read those as ideas. No expert has been contacted.
+> **Honest status.** This ADR does not claim that Daneel feels anything. Some older texts here, like ADR-003, speak as if they could; read those as ideas. No expert had been contacted when it was written.
 
 ## Why
 
@@ -63,7 +63,7 @@ A stricter rule stays: the grid-world plan says not to add a pain sense at all.
 | People who study animal feeling and the ethics of animal research | How much harm a study may do, how to notice it, when to stop |
 | People who study how babies and children learn to care | How care for others really grows, and whether pain is needed for it |
 
-The crew keeps a list of names, with sources, outside this repo. None of them has been asked, and being on it means nothing more.
+The crew keeps a list of names, with sources, outside this repo. Being on it means only that we may ask them.
 
 - **Nothing goes out without LC's yes** to the first contact.
 - **One short message to one person,** through the contact their own page gives. It says who writes, and that an AI wrote it if one did.
@@ -93,7 +93,6 @@ This gives nobody a right to look inside Daneel if they ever come to think. How 
 
 ## Still open
 
-- **For LC:** may a first contact go out now? The next design already touches the line.
 - **For LC and the crew:** are two people enough, and should a mostly-no stop us?
 - **For the crew:** how this is voted in, and whether `ETHICS.md` or `AGENTS.md` should point here (`AGENTS.md` needs LC's yes).
 - **Not covered:** deleting memories (ADR-063). It isn't training, but it is worth asking about.
